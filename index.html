@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070d18">
 <title>Phineas and Ferb — Summer Collector 2</title>
-<meta name="description" content="A fan-made Phineas and Ferb collector with 10,000 packs, 100,000 cards, live-only income and a 1,000,000-coin trivia gauntlet.">
+<meta name="description" content="A fan-made Phineas and Ferb collector with 10,000 packs, 1,000,000 cards, live-only income and a 1,000,000-coin trivia gauntlet.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1526'/><text y='.92em' x='50' text-anchor='middle' font-size='64'>🏖️</text></svg>">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -156,6 +156,25 @@ p{margin:0 0 8px}
 .bulk-x{color:#7f93b5;font-size:11px}
 .bulk-unit{font-size:9.5px;color:#a9bcd8}
 .bulk-row b{margin-left:auto;font-size:12px}
+/* special shop */
+.shop-banner{display:flex;align-items:center;gap:9px;margin-bottom:10px;padding:10px 12px;
+  border:1px solid rgba(84,232,206,.28);background:linear-gradient(100deg,rgba(84,232,206,.10),rgba(255,209,102,.06))}
+.shop-banner-ico{font-size:18px;line-height:1}
+.shop-banner p{margin:0;font-size:11px;line-height:1.5;color:#cfe6ff}
+.shop-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px}
+.shop-item{padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.1);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+.shop-top{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.shop-ico{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(160deg,rgba(255,209,102,.22),rgba(84,232,206,.14));border:1px solid rgba(255,209,102,.3)}
+.shop-top h3{margin:0;font-size:13px;letter-spacing:.01em}
+.shop-tag{display:inline-block;margin-top:1px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;
+  color:#9df5e0;font-weight:900}
+.shop-item .sub{margin:0 0 6px;font-size:11px}
+.shop-owned{margin:0 0 6px!important;font-size:10px!important;color:#a9bcd8}
+.shop-buyrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shop-buyrow b{font-size:14px}
+.shop-need{margin:5px 0 0!important;font-size:9.5px!important;color:#ffb3a7}
 #bulkBtn{font-size:10.5px}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 9px;
   font-size:10.5px;color:#a9bcd8;letter-spacing:.02em}
@@ -461,6 +480,7 @@ body.opening .stats{margin:7px 0 3px}
 .modal-card .x{position:absolute;right:9px;top:9px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);
   background:rgba(255,255,255,.06);font-size:11px;display:grid;place-items:center;z-index:5}
 .modal-card h3{padding-right:28px}
+.chips{max-height:132px;overflow:auto;padding-right:2px}
 .detail-top{width:min(220px,68%);margin:2px auto 10px}
 .detail-info .kv{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:10.5px}
 .detail-info .kv span{color:var(--muted)}
@@ -540,6 +560,7 @@ body.opening .stats{margin:7px 0 3px}
 .mini-art .emblem-ico{font-size:34px}
 
 @media(min-width:620px){
+  .shop-grid{grid-template-columns:repeat(2,1fr)}
   .packs{grid-template-columns:repeat(3,1fr)}
   .mini-grid{grid-template-columns:repeat(3,1fr)}
   .stat b{font-size:18px}
@@ -564,7 +585,7 @@ body.opening .stats{margin:7px 0 3px}
     <div class="sun"></div>
     <div class="logo"><span>PHINEAS</span><i>&amp;</i><span>FERB</span></div>
     <div class="kicker">SUMMER COLLECTOR 2</div>
-    <p class="tag">10,000 packs · 100,000 cards · a sextillion-coin finish</p>
+    <p class="tag">10,000 packs · 1,000,000 cards · a sextillion-coin finish</p>
     <button class="sound" id="soundBtn" aria-label="Toggle sound">🔈</button>
     <button class="sound lang" id="langBtn" aria-label="Language" title="Language">🌐</button>
   </header>
@@ -589,6 +610,7 @@ body.opening .stats{margin:7px 0 3px}
     <button class="tab" data-page="packs">Packs</button>
     <button class="tab" data-page="cards">Cards</button>
     <button class="tab" data-page="lab">Lab</button>
+    <button class="tab" data-page="shop">Shop</button>
     <button class="tab" data-page="trivia">Trivia</button>
     <button class="tab" data-page="top">Top</button>
   </nav>
@@ -610,7 +632,7 @@ body.opening .stats{margin:7px 0 3px}
 <script>
 /* =========================================================
    PHINEAS AND FERB — SUMMER COLLECTOR 2
-   One file. 10,000 packs, 100,000 cards, live-only income.
+   One file. 10,000 packs, 1,000,000 cards, live-only income.
    ========================================================= */
 
 const RARITY = ['Common','Uncommon','Rare','Ultra Rare','Secret Rare'];
@@ -621,9 +643,12 @@ const MAX_EQ = 5;
 const KEY = 'pf_summer_collector_v2';
 /* release version + what this build adds (bump both on every update)
    every release uses a three-part number: major.feature.patch */
-const VERSION = '4.4.0';
+const VERSION = '4.4.8';
 /* ADMIN ABUSE event: ended in 4.1.1 — production is back to 1x */
-const CARD_RATE_CAP = 5e18; // 5 quintillion coins/sec per card
+const CARD_RATE_CAP = 1e16; // base card cap: 10 quadrillion (10Qa) coins/sec before lab buffs
+const LAB_MAX_MULT = 5; // highest Upgrade-inator multiplier
+const CARD_EFF_CAP = CARD_RATE_CAP * LAB_MAX_MULT; // 50Qa/sec with a 5x lab buff
+const BASE_RATE_CEIL = CARD_RATE_CAP / (TMULT[4] * 1.08); // base rate that reaches the cap on a max roll
 const BOOST_MULT = 3;
 const BOOST_START = 1795470996069;
 const BOOST_END = 0;
@@ -631,7 +656,7 @@ const boostActive = () => { const t = Date.now(); return t >= BOOST_START && t <
 const boostMult = () => (boostActive() ? BOOST_MULT : 1);
 const boostLeftMs = () => Math.max(0, BOOST_END - Date.now());
 const RELEASES = [
-  ['1.0.0', 'Base game: 100 packs · 1,000 cards'],
+  ['1.0.0', 'Base game: 100 packs · 1,000,000 cards'],
   ['1.1.0', 'Ten languages + localized pack names'],
   ['1.2.0', 'Standalone single-file fix'],
   ['2.0.0', 'New characters, star 1T pack, selling'],
@@ -661,11 +686,13 @@ const RELEASES = [
   ['4.3.4', 'Balance update feedback'],
   ['4.3.5', 'Generated with Zhipu AI credit'],
   ['4.4.0', 'Bulk buy: open up to 500 packs at once'],
+  ['4.4.8', '1,000,000 characters · 100-card packs · 10Qa base cap · Special Shop'],
 ];
 const WHATS_NEW = [
-  '<b>Bulk buy</b> — type how many packs you want (1–500) and open them all at once',
-  'Shows the total cost before you buy, plus a summary with rarity counts and your best pull',
-  'Exact coin maths, so big bulk purchases always deduct correctly'
+  '<b>1,000,000 characters</b> — every pack now holds 100 brand-new names, and each chapter has 10,000 cards',
+  'New base cap: a card earns at most <b>10Qa/sec</b> — and a <b>5× lab buff</b> takes it up to <b>50Qa/sec</b>',
+  '<b>Special Shop</b> — buy lab skips, random cards and multi-card bundles with your coins',
+  'Bulk buy, exact big-integer balances and all 100 chapters are still here'
 ];
 const INK = '#121a2c';
 
@@ -698,28 +725,28 @@ const I18N = {
   ru: ["Монеты","Карты","Паки","Экипировано","Доход карт","Не собрано","Забрать монеты","Выбрать пак","Лучший доступный","Как это работает","Цена","Карт за открытие","Пул","Диапазон дохода","Собрано","Быстрое открытие","Умная экипировка","Ваша коллекция","Полный набор","Экипировать пять лучших","Все","Улучшено","Просмотр","Экипировать","Снять","Лаборатория улучшений","Выбрать карту","Улучшить","В процессе","Нет активного улучшения","Летняя викторина","Уровни","Категории","Испытание","Начать","Подтвердить ответ","Играть снова","Выбрать другой режим","Топ-10 Дэнвилла","Ваше имя коллекционера","Сохранить","Сбросить сохранение","Язык","Отмена","Готово","монет/сек","Новые","Лучший доход","Редкость","Имя","Все главы","Все редкости","Показать ещё","Лаб","Викторина","Топ"]
 };
 const TPL = {
-  en: {"_openCta":"Open {0} — {1} coins","_openAgain":"Open again — {0} coins","_needMore":"Need {0} more coins.","_collectedN":"{0}/10 collected","_poolLine":"10-card pool · {0}/s","_card1":"1 card","_card5":"5 cards","_equipCount":"Equipped ({0}/5)","_collectedFive":"Collected {0}/10 · Five cards per open.","_collectedOne":"Collected {0}/10 · Only ONE card per open above 1 quadrillion coins.","_showMoreN":"Show more ({0} left)","_revealSub":"Card {0} of {1} · tap the card to flip","_incomeNote":"Income runs while the tab is open. While it's closed: <b>50% for 2 hr</b>, <b>25% up to 24 hr</b>, then <b>10%</b> with no limit. Cards, coins and timers stay saved.","_langNote":"Interface language. Card names and trivia questions stay in English."},
-  zh: {"_openCta":"开启 {0} — {1} 金币","_openAgain":"再次开启 — {0} 金币","_needMore":"还需要 {0} 金币。","_collectedN":"已收集 {0}/10","_poolLine":"10 张卡池 · {0}/秒","_card1":"1 张卡","_card5":"5 张卡","_equipCount":"已装备 ({0}/5)","_collectedFive":"已收集 {0}/10 · 每次开启 5 张卡。","_collectedOne":"已收集 {0}/10 · 价格超过 1 千万亿金币的卡包每次只给 1 张卡。","_showMoreN":"显示更多（还剩 {0}）","_revealSub":"第 {0} / {1} 张 · 点击卡牌翻开","_incomeNote":"标签页打开时正常计算收益。关闭后：<b>前 2 小时 50%</b>，<b>24 小时内 25%</b>，之后 <b>10%</b>，没有上限。卡牌、金币和计时都会保留。","_langNote":"界面语言。卡牌名称和问答题仍为英文。"},
-  es: {"_openCta":"Abrir {0} — {1} monedas","_openAgain":"Abrir otra vez — {0} monedas","_needMore":"Faltan {0} monedas.","_collectedN":"{0}/10 coleccionadas","_poolLine":"Fondo de 10 cartas · {0}/s","_card1":"1 carta","_card5":"5 cartas","_equipCount":"Equipadas ({0}/5)","_collectedFive":"Coleccionadas {0}/10 · Cinco cartas por apertura.","_collectedOne":"Coleccionadas {0}/10 · Solo UNA carta por apertura por encima de 1 cuatrillón de monedas.","_showMoreN":"Mostrar más ({0} restantes)","_revealSub":"Carta {0} de {1} · toca para girar","_incomeNote":"El ingreso corre con la pestaña abierta. Con ella cerrada: <b>50% las primeras 2 h</b>, <b>25% hasta 24 h</b> y luego <b>10%</b> sin límite. Cartas, monedas y contadores quedan guardados.","_langNote":"Idioma de la interfaz. Los nombres de cartas y las preguntas siguen en inglés."},
-  it: {"_openCta":"Apri {0} — {1} monete","_openAgain":"Apri di nuovo — {0} monete","_needMore":"Servono altre {0} monete.","_collectedN":"{0}/10 collezionate","_poolLine":"Pool di 10 carte · {0}/s","_card1":"1 carta","_card5":"5 carte","_equipCount":"Equipaggiate ({0}/5)","_collectedFive":"Collezionate {0}/10 · Cinque carte per apertura.","_collectedOne":"Collezionate {0}/10 · Solo UNA carta per apertura sopra 1 quadrilione di monete.","_showMoreN":"Mostra altri ({0} rimasti)","_revealSub":"Carta {0} di {1} · tocca per girare","_incomeNote":"Il guadagno corre a scheda aperta. A scheda chiusa: <b>50% per le prime 2 ore</b>, <b>25% fino a 24 ore</b>, poi <b>10%</b> senza limite. Carte, monete e timer restano salvati.","_langNote":"Lingua dell'interfaccia. Nomi di carte e domande restano in inglese."},
-  fr: {"_openCta":"Ouvrir {0} — {1} pièces","_openAgain":"Rouvrir — {0} pièces","_needMore":"Il manque {0} pièces.","_collectedN":"{0}/10 collectionnées","_poolLine":"Réserve de 10 cartes · {0}/s","_card1":"1 carte","_card5":"5 cartes","_equipCount":"Équipées ({0}/5)","_collectedFive":"Collectionnées {0}/10 · Cinq cartes par ouverture.","_collectedOne":"Collectionnées {0}/10 · Une seule carte par ouverture au-delà de 1 quadrillion de pièces.","_showMoreN":"Afficher plus ({0} restants)","_revealSub":"Carte {0} sur {1} · touchez pour retourner","_incomeNote":"Le revenu tourne onglet ouvert. Onglet fermé : <b>50 % les 2 premières heures</b>, <b>25 % jusqu'à 24 heures</b>, puis <b>10 %</b> sans limite. Cartes, pièces et minuteries restent sauvegardées.","_langNote":"Langue de l'interface. Les noms de cartes et les questions restent en anglais."},
-  ja: {"_openCta":"{0} を開く — {1} コイン","_openAgain":"もう一度開く — {0} コイン","_needMore":"あと {0} コイン必要です。","_collectedN":"{0}/10 収集済み","_poolLine":"10枚プール · {0}/秒","_card1":"1 枚","_card5":"5 枚","_equipCount":"装備中 ({0}/5)","_collectedFive":"収集済み {0}/10 · 1回に5枚。","_collectedOne":"収集済み {0}/10 · 1000兆コインを超えるパックは1回1枚のみ。","_showMoreN":"もっと見る（残り {0}）","_revealSub":"{1} 枚中 {0} 枚目 · タップでめくる","_incomeNote":"タブを開いている間は通常どおり。閉じている間は<b>最初の2時間50%</b>、<b>24時間まで25%</b>、その後は<b>10%</b>で上限なし。カード・コイン・タイマーは保存されます。","_langNote":"表示言語です。カード名とクイズ問題は英語のままです。"},
-  de: {"_openCta":"{0} öffnen — {1} Münzen","_openAgain":"Erneut öffnen — {0} Münzen","_needMore":"Es fehlen noch {0} Münzen.","_collectedN":"{0}/10 gesammelt","_poolLine":"10-Karten-Pool · {0}/s","_card1":"1 Karte","_card5":"5 Karten","_equipCount":"Ausgerüstet ({0}/5)","_collectedFive":"Gesammelt {0}/10 · Fünf Karten pro Öffnung.","_collectedOne":"Gesammelt {0}/10 · Oberhalb von 1 Billiarde Münzen nur EINE Karte pro Öffnung.","_showMoreN":"Mehr anzeigen ({0} übrig)","_revealSub":"Karte {0} von {1} · zum Umdrehen tippen","_incomeNote":"Einkommen läuft bei geöffnetem Tab. Bei geschlossenem Tab: <b>50 % für die ersten 2 Std.</b>, <b>25 % bis 24 Std.</b>, danach <b>10 %</b> ohne Limit. Karten, Münzen und Timer bleiben gespeichert.","_langNote":"Sprache der Oberfläche. Kartennamen und Quizfragen bleiben auf Englisch."},
-  pt: {"_openCta":"Abrir {0} — {1} moedas","_openAgain":"Abrir de novo — {0} moedas","_needMore":"Faltam {0} moedas.","_collectedN":"{0}/10 coletadas","_poolLine":"Pool de 10 cartas · {0}/s","_card1":"1 carta","_card5":"5 cartas","_equipCount":"Equipadas ({0}/5)","_collectedFive":"Coletadas {0}/10 · Cinco cartas por abertura.","_collectedOne":"Coletadas {0}/10 · Apenas UMA carta por abertura acima de 1 quatrilhão de moedas.","_showMoreN":"Mostrar mais ({0} restantes)","_revealSub":"Carta {0} de {1} · toque para virar","_incomeNote":"A renda corre com a aba aberta. Com ela fechada: <b>50% nas primeiras 2 h</b>, <b>25% até 24 h</b> e depois <b>10%</b> sem limite. Cartas, moedas e cronômetros ficam salvos.","_langNote":"Idioma da interface. Nomes de cartas e perguntas continuam em inglês."},
-  ko: {"_openCta":"{0} 열기 — {1} 코인","_openAgain":"다시 열기 — {0} 코인","_needMore":"{0} 코인이 더 필요합니다.","_collectedN":"{0}/10 수집됨","_poolLine":"10장 풀 · {0}/초","_card1":"1장","_card5":"5장","_equipCount":"장착됨 ({0}/5)","_collectedFive":"수집됨 {0}/10 · 개봉당 5장.","_collectedOne":"수집됨 {0}/10 · 1000조 코인을 넘는 팩은 개봉당 1장만.","_showMoreN":"더 보기 ({0}개 남음)","_revealSub":"{1}장 중 {0}번째 · 탭하여 뒤집기","_incomeNote":"탭이 열려 있으면 정상입니다. 닫혀 있으면 <b>처음 2시간 50%</b>, <b>24시간까지 25%</b>, 그 뒤로는 <b>10%</b>로 제한 없이 쌓입니다. 카드, 코인, 타이머는 저장됩니다.","_langNote":"인터페이스 언어입니다. 카드 이름과 퀴즈 문제는 영어로 유지됩니다."},
-  ru: {"_openCta":"Открыть {0} — {1} монет","_openAgain":"Открыть снова — {0} монет","_needMore":"Нужно ещё {0} монет.","_collectedN":"Собрано {0}/10","_poolLine":"Пул из 10 карт · {0}/с","_card1":"1 карта","_card5":"5 карт","_equipCount":"Экипировано ({0}/5)","_collectedFive":"Собрано {0}/10 · Пять карт за открытие.","_collectedOne":"Собрано {0}/10 · Выше 1 квадриллиона монет — только ОДНА карта за открытие.","_showMoreN":"Показать ещё (осталось {0})","_revealSub":"Карта {0} из {1} · нажмите, чтобы открыть","_incomeNote":"Доход идёт при открытой вкладке. При закрытой: <b>50% первые 2 ч</b>, <b>25% до 24 ч</b>, затем <b>10%</b> без ограничений. Карты, монеты и таймеры сохраняются.","_langNote":"Язык интерфейса. Названия карт и вопросы викторины остаются на английском."}
+  en: {"_openCta":"Open {0} — {1} coins","_openAgain":"Open again — {0} coins","_needMore":"Need {0} more coins.","_collectedN":"{0}/100 collected","_poolLine":"100-card pool · {0}/s","_card1":"1 card","_card5":"5 cards","_equipCount":"Equipped ({0}/5)","_collectedFive":"Collected {0}/100 · Five cards per open.","_collectedOne":"Collected {0}/100 · Only ONE card per open above 1 quadrillion coins.","_showMoreN":"Show more ({0} left)","_revealSub":"Card {0} of {1} · tap the card to flip","_incomeNote":"Income runs while the tab is open. While it's closed: <b>50% for 2 hr</b>, <b>25% up to 24 hr</b>, then <b>10%</b> with no limit. Cards, coins and timers stay saved.","_langNote":"Interface language. Card names and trivia questions stay in English."},
+  zh: {"_openCta":"开启 {0} — {1} 金币","_openAgain":"再次开启 — {0} 金币","_needMore":"还需要 {0} 金币。","_collectedN":"已收集 {0}/100","_poolLine":"100 张卡池 · {0}/秒","_card1":"1 张卡","_card5":"5 张卡","_equipCount":"已装备 ({0}/5)","_collectedFive":"已收集 {0}/100 · 每次开启 5 张卡。","_collectedOne":"已收集 {0}/100 · 价格超过 1 千万亿金币的卡包每次只给 1 张卡。","_showMoreN":"显示更多（还剩 {0}）","_revealSub":"第 {0} / {1} 张 · 点击卡牌翻开","_incomeNote":"标签页打开时正常计算收益。关闭后：<b>前 2 小时 50%</b>，<b>24 小时内 25%</b>，之后 <b>10%</b>，没有上限。卡牌、金币和计时都会保留。","_langNote":"界面语言。卡牌名称和问答题仍为英文。"},
+  es: {"_openCta":"Abrir {0} — {1} monedas","_openAgain":"Abrir otra vez — {0} monedas","_needMore":"Faltan {0} monedas.","_collectedN":"{0}/100 coleccionadas","_poolLine":"Fondo de 100 cartas · {0}/s","_card1":"1 carta","_card5":"5 cartas","_equipCount":"Equipadas ({0}/5)","_collectedFive":"Coleccionadas {0}/100 · Cinco cartas por apertura.","_collectedOne":"Coleccionadas {0}/100 · Solo UNA carta por apertura por encima de 1 cuatrillón de monedas.","_showMoreN":"Mostrar más ({0} restantes)","_revealSub":"Carta {0} de {1} · toca para girar","_incomeNote":"El ingreso corre con la pestaña abierta. Con ella cerrada: <b>50% las primeras 2 h</b>, <b>25% hasta 24 h</b> y luego <b>10%</b> sin límite. Cartas, monedas y contadores quedan guardados.","_langNote":"Idioma de la interfaz. Los nombres de cartas y las preguntas siguen en inglés."},
+  it: {"_openCta":"Apri {0} — {1} monete","_openAgain":"Apri di nuovo — {0} monete","_needMore":"Servono altre {0} monete.","_collectedN":"{0}/100 collezionate","_poolLine":"Pool di 100 carte · {0}/s","_card1":"1 carta","_card5":"5 carte","_equipCount":"Equipaggiate ({0}/5)","_collectedFive":"Collezionate {0}/100 · Cinque carte per apertura.","_collectedOne":"Collezionate {0}/100 · Solo UNA carta per apertura sopra 1 quadrilione di monete.","_showMoreN":"Mostra altri ({0} rimasti)","_revealSub":"Carta {0} di {1} · tocca per girare","_incomeNote":"Il guadagno corre a scheda aperta. A scheda chiusa: <b>50% per le prime 2 ore</b>, <b>25% fino a 24 ore</b>, poi <b>10%</b> senza limite. Carte, monete e timer restano salvati.","_langNote":"Lingua dell'interfaccia. Nomi di carte e domande restano in inglese."},
+  fr: {"_openCta":"Ouvrir {0} — {1} pièces","_openAgain":"Rouvrir — {0} pièces","_needMore":"Il manque {0} pièces.","_collectedN":"{0}/100 collectionnées","_poolLine":"Réserve de 100 cartes · {0}/s","_card1":"1 carte","_card5":"5 cartes","_equipCount":"Équipées ({0}/5)","_collectedFive":"Collectionnées {0}/100 · Cinq cartes par ouverture.","_collectedOne":"Collectionnées {0}/100 · Une seule carte par ouverture au-delà de 1 quadrillion de pièces.","_showMoreN":"Afficher plus ({0} restants)","_revealSub":"Carte {0} sur {1} · touchez pour retourner","_incomeNote":"Le revenu tourne onglet ouvert. Onglet fermé : <b>50 % les 2 premières heures</b>, <b>25 % jusqu'à 24 heures</b>, puis <b>10 %</b> sans limite. Cartes, pièces et minuteries restent sauvegardées.","_langNote":"Langue de l'interface. Les noms de cartes et les questions restent en anglais."},
+  ja: {"_openCta":"{0} を開く — {1} コイン","_openAgain":"もう一度開く — {0} コイン","_needMore":"あと {0} コイン必要です。","_collectedN":"{0}/100 収集済み","_poolLine":"100枚プール · {0}/秒","_card1":"1 枚","_card5":"5 枚","_equipCount":"装備中 ({0}/5)","_collectedFive":"収集済み {0}/100 · 1回に5枚。","_collectedOne":"収集済み {0}/100 · 1000兆コインを超えるパックは1回1枚のみ。","_showMoreN":"もっと見る（残り {0}）","_revealSub":"{1} 枚中 {0} 枚目 · タップでめくる","_incomeNote":"タブを開いている間は通常どおり。閉じている間は<b>最初の2時間50%</b>、<b>24時間まで25%</b>、その後は<b>10%</b>で上限なし。カード・コイン・タイマーは保存されます。","_langNote":"表示言語です。カード名とクイズ問題は英語のままです。"},
+  de: {"_openCta":"{0} öffnen — {1} Münzen","_openAgain":"Erneut öffnen — {0} Münzen","_needMore":"Es fehlen noch {0} Münzen.","_collectedN":"{0}/100 gesammelt","_poolLine":"100-Karten-Pool · {0}/s","_card1":"1 Karte","_card5":"5 Karten","_equipCount":"Ausgerüstet ({0}/5)","_collectedFive":"Gesammelt {0}/100 · Fünf Karten pro Öffnung.","_collectedOne":"Gesammelt {0}/100 · Oberhalb von 1 Billiarde Münzen nur EINE Karte pro Öffnung.","_showMoreN":"Mehr anzeigen ({0} übrig)","_revealSub":"Karte {0} von {1} · zum Umdrehen tippen","_incomeNote":"Einkommen läuft bei geöffnetem Tab. Bei geschlossenem Tab: <b>50 % für die ersten 2 Std.</b>, <b>25 % bis 24 Std.</b>, danach <b>10 %</b> ohne Limit. Karten, Münzen und Timer bleiben gespeichert.","_langNote":"Sprache der Oberfläche. Kartennamen und Quizfragen bleiben auf Englisch."},
+  pt: {"_openCta":"Abrir {0} — {1} moedas","_openAgain":"Abrir de novo — {0} moedas","_needMore":"Faltam {0} moedas.","_collectedN":"{0}/100 coletadas","_poolLine":"Pool de 100 cartas · {0}/s","_card1":"1 carta","_card5":"5 cartas","_equipCount":"Equipadas ({0}/5)","_collectedFive":"Coletadas {0}/100 · Cinco cartas por abertura.","_collectedOne":"Coletadas {0}/100 · Apenas UMA carta por abertura acima de 1 quatrilhão de moedas.","_showMoreN":"Mostrar mais ({0} restantes)","_revealSub":"Carta {0} de {1} · toque para virar","_incomeNote":"A renda corre com a aba aberta. Com ela fechada: <b>50% nas primeiras 2 h</b>, <b>25% até 24 h</b> e depois <b>10%</b> sem limite. Cartas, moedas e cronômetros ficam salvos.","_langNote":"Idioma da interface. Nomes de cartas e perguntas continuam em inglês."},
+  ko: {"_openCta":"{0} 열기 — {1} 코인","_openAgain":"다시 열기 — {0} 코인","_needMore":"{0} 코인이 더 필요합니다.","_collectedN":"{0}/100 수집됨","_poolLine":"100장 풀 · {0}/초","_card1":"1장","_card5":"5장","_equipCount":"장착됨 ({0}/5)","_collectedFive":"수집됨 {0}/100 · 개봉당 5장.","_collectedOne":"수집됨 {0}/100 · 1000조 코인을 넘는 팩은 개봉당 1장만.","_showMoreN":"더 보기 ({0}개 남음)","_revealSub":"{1}장 중 {0}번째 · 탭하여 뒤집기","_incomeNote":"탭이 열려 있으면 정상입니다. 닫혀 있으면 <b>처음 2시간 50%</b>, <b>24시간까지 25%</b>, 그 뒤로는 <b>10%</b>로 제한 없이 쌓입니다. 카드, 코인, 타이머는 저장됩니다.","_langNote":"인터페이스 언어입니다. 카드 이름과 퀴즈 문제는 영어로 유지됩니다."},
+  ru: {"_openCta":"Открыть {0} — {1} монет","_openAgain":"Открыть снова — {0} монет","_needMore":"Нужно ещё {0} монет.","_collectedN":"Собрано {0}/100","_poolLine":"Пул из 100 карт · {0}/с","_card1":"1 карта","_card5":"5 карт","_equipCount":"Экипировано ({0}/5)","_collectedFive":"Собрано {0}/100 · Пять карт за открытие.","_collectedOne":"Собрано {0}/100 · Выше 1 квадриллиона монет — только ОДНА карта за открытие.","_showMoreN":"Показать ещё (осталось {0})","_revealSub":"Карта {0} из {1} · нажмите, чтобы открыть","_incomeNote":"Доход идёт при открытой вкладке. При закрытой: <b>50% первые 2 ч</b>, <b>25% до 24 ч</b>, затем <b>10%</b> без ограничений. Карты, монеты и таймеры сохраняются.","_langNote":"Язык интерфейса. Названия карт и вопросы викторины остаются на английском."}
 };
 const PH = {
-  en:['Search 1,000 cards','Search your collection'],
-  zh:['搜索 1,000 张卡牌','搜索你的收藏'],
-  es:['Buscar 1.000 cartas','Buscar en tu colección'],
-  it:['Cerca 1.000 carte','Cerca nella collezione'],
-  fr:['Rechercher 1 000 cartes','Rechercher dans la collection'],
-  ja:['1,000枚のカードを検索','コレクションを検索'],
-  de:['1.000 Karten suchen','Sammlung durchsuchen'],
-  pt:['Buscar 1.000 cartas','Buscar na coleção'],
-  ko:['1,000장 카드 검색','컬렉션 검색'],
-  ru:['Поиск 1 000 карт','Поиск в коллекции']
+  en:['Search 1,000,000 cards','Search your collection'],
+  zh:['搜索 1,000,000 张卡牌','搜索你的收藏'],
+  es:['Buscar 1.000.000 cartas','Buscar en tu colección'],
+  it:['Cerca 1.000.000 carte','Cerca nella collezione'],
+  fr:['Rechercher 1 000 000 cartes','Rechercher dans la collection'],
+  ja:['1,000,000枚のカードを検索','コレクションを検索'],
+  de:['1.000.000 Karten suchen','Sammlung durchsuchen'],
+  pt:['Buscar 1.000.000 cartas','Buscar na coleção'],
+  ko:['1,000,000장 카드 검색','컬렉션 검색'],
+  ru:['Поиск 1 000 000 карт','Поиск в коллекции']
 };
 const CHT = {
   en: {_packsRange:"Packs {0}–{1}", _chapterCards:"{0}/{1} cards", _chapterNo:"CH {0}"},
@@ -730,7 +757,7 @@ const CHT = {
   ja: {_packsRange:"パック {0}–{1}", _chapterCards:"{0}/{1} 枚", _chapterNo:"CH {0}"},
   de: {_packsRange:"Pakete {0}–{1}", _chapterCards:"{0}/{1} Karten", _chapterNo:"KAP {0}"},
   pt: {_packsRange:"Pacotes {0}–{1}", _chapterCards:"{0}/{1} cartas", _chapterNo:"CAP {0}"},
-  ko: {_packsRange:"팩 {0}–{1}", _chapterCards:"{0}/100장", _chapterNo:"CH {0}"},
+  ko: {_packsRange:"팩 {0}–{1}", _chapterCards:"{0}/{1}장", _chapterNo:"CH {0}"},
   ru: {_packsRange:"Паки {0}–{1}", _chapterCards:"{0}/{1} карт", _chapterNo:"ГЛ {0}"}
 };
 const CHNAMES = {
@@ -995,12 +1022,15 @@ function pickRoster(pool, n, seed){
 }
 
 /* =========================================================
-   ROSTER: 10,000 packs x 10 cards = 100,000 characters
-   Names: generated proper name + species, guaranteed unique.
-   Art: shape combo (21,600) + own colour per card.
+   ROSTER: 10,000 packs x 100 cards = 1,000,000 characters
+   Names: generated proper name + subject, guaranteed unique.
+   Art: 26 subjects (subject = seed % 26) + 18 poses each + own colour.
    ========================================================= */
 const PACKS_PER_CHAPTER = 100;
+const CARDS_PER_PACK = 100;
 const PACK_TOTAL = PACKS_PER_CHAPTER * CHAPTERS.length;
+const CARDS_PER_CHAPTER = PACKS_PER_CHAPTER * CARDS_PER_PACK;
+const PROPER_TOTAL = 40001; // 40,001 x 26 subjects = 1,040,026 unique names
 const MAX_COST = 1e21;
 
 const SPECIES = ['Golem','Slime','Sprite','Bot','Titan','Drone','Ghost','Wisp','Blob','Crab','Snail','Yeti','Reindeer','Cactus','Parrot','Cat','Duck','Goose','Comet','Toaster','Muffin','Puppet','Plane','Pencil','Eraser','Raccoon','Mouse','Pumpkin','Bee','Balloon','Tiger','Shark','Dragon','Gecko','Turtle','Spider','Bear','Eagle','Porcupine','Narwhal','Vulture','Pug','Turkey','Bat','Bunny','Moth','Penguin','Slug','Lynx','Rooster','Elephant','Mole','Pixie','Phoenix','Puffer','Jet','Vacuum','Pigeon','Newt','Mammoth','Squid','Otter','Walrus','Mantis','Ferret','Badger','Falcon','Bison','Moose','Chameleon','Scorpion','Jellyfish','Starfish','Seahorse','Hedgehog','Koala','Panda','Lemur','Sloth','Armadillo','Pelican','Toucan','Flamingo','Piranha','Anglerfish','Sasquatch','Gremlin','Warlock','Sphinx','Cyclops','Kraken','Griffin','Basilisk','Gargoyle','Wyvern','Troll','Banshee','Manticore','Wraith','Imp','Ogre','Gnome','Goblin','Harpy','Chimera','Hydra','Minotaur','Pegasus','Unicorn','Behemoth','Leviathan','Serpent','Viper','Cobra','Axolotl','Tapir','Quokka','Wombat','Meerkat','Ibex','Yak','Okapi','Pangolin','Capybara','Llama','Alpaca','Manatee','Dolphin','Orca','Seal','Heron','Crane','Stork','Condor','Osprey','Kestrel','Raven'];
@@ -1011,14 +1041,26 @@ const P_MID = ['ra','lo','vi','tho','mi','sa','ne','du','ka','ri','zu','pha','be
 const P_END = ['n','k','x','th','m','r','l','s','dra','gon','wyn','mir','tis','var','lin','net'];
 const PROPER = (() => {
   const rnd = seeded(90210), seen = new Set(), out = [];
-  while (out.length < 4001){
-    const nm = P_HEAD[Math.floor(rnd() * P_HEAD.length)] + P_MID[Math.floor(rnd() * P_MID.length)] + P_END[Math.floor(rnd() * P_END.length)];
-    if (seen.has(nm)) continue;
-    seen.add(nm); out.push(nm);
-  }
+  const two = () => P_HEAD[Math.floor(rnd() * P_HEAD.length)] + P_MID[Math.floor(rnd() * P_MID.length)] + P_END[Math.floor(rnd() * P_END.length)];
+  const three = () => P_HEAD[Math.floor(rnd() * P_HEAD.length)] + P_MID[Math.floor(rnd() * P_MID.length)] + P_MID[Math.floor(rnd() * P_MID.length)] + P_END[Math.floor(rnd() * P_END.length)];
+  /* phase 1 keeps the classic 3-part names (first 4,001 are unchanged), phase 2 adds 4-part names */
+  for (let t = 0; t < 40000 && out.length < 4001; t++){ const nm = two(); if (!seen.has(nm)){ seen.add(nm); out.push(nm); } }
+  for (let t = 0; t < 60000 && out.length < 9600; t++){ const nm = two(); if (!seen.has(nm)){ seen.add(nm); out.push(nm); } }
+  while (out.length < PROPER_TOTAL){ const nm = three(); if (!seen.has(nm)){ seen.add(nm); out.push(nm); } }
   return out;
 })();
-function charName(c){ return PROPER[c % PROPER.length] + ' ' + SUBJECT_NAMES[c % SUBJECT_NAMES.length]; }
+/* Spread 1,000,000 cards over 40,001 proper names x 26 subjects.
+   Two cards share a name only if they share BOTH proper name and subject; the
+   (v + proper) shift keeps both parts moving from card to card, so a pack of
+   100 shows 100 different first names and walks through every subject. */
+function charParts(c){
+  const proper = c % PROPER_TOTAL;
+  const v = Math.floor(c / PROPER_TOTAL);
+  const sub = (v + proper) % SUBJECT_NAMES.length;
+  const x = (c * 5 + v) % 18; // 3 palettes x 3 zooms x 2 flips
+  return {nm: PROPER[proper] + ' ' + SUBJECT_NAMES[sub], sub, x};
+}
+function charName(c){ return charParts(c).nm; }
 
 const PACK_DESC = ['Dawn','Sunrise','Morning','Noon','Afternoon','Dusk','Sunset','Midnight','Coral','Tidal','Golden','Silver','Copper','Emerald','Sapphire','Ruby','Topaz','Onyx','Pearl','Ivory','Crimson','Azure','Teal','Amber','Violet','Indigo','Scarlet','Jade','Opal','Quartz','Marble','Granite','Bronze','Platinum','Neon','Retro','Turbo','Mega','Ultra','Hyper','Cosmic','Solar','Lunar','Stellar','Nebula','Aurora','Eclipse','Zenith','Nadir','Ridge','Valley','Bay','Cove','Reef','Shoal','Dune','Mesa','Canyon','Glacier','Fjord','Delta','Harbor','Lagoon','Marsh','Grove','Thicket','Meadow','Prairie','Tundra','Oasis','Summit','Crater','Basin','Plateau','Cliff','Bluff','Cape','Point','Strait','Channel','Current','Tide','Surge','Swell','Spray','Foam','Breeze','Gust','Gale','Storm','Thunder','Lightning','Rainbow','Halo','Prism','Glow','Spark','Flare','Ember','Frost','Mist'];
 
@@ -1096,25 +1138,29 @@ CHAPTERS.forEach((ch, ci) => {
     }
     lastCost = cost;
     const pull = cost > 1e15 ? 1 : 5;
-    const baseRate = cost / (pull === 1 ? 520 : 380);
+    /* base rate tracks cost at the low end, then eases into BASE_RATE_CEIL so the
+       maximum base roll lands exactly on the 10Qa cap. The final pack sits on the ceiling. */
+    const denom = pull === 1 ? 520 : 380;
+    const baseRate = i === PACK_TOTAL - 1 ? BASE_RATE_CEIL : BASE_RATE_CEIL * cost / (BASE_RATE_CEIL * denom + cost);
     const pack = {
       i, name:theme[0], tag:theme[1], icon:theme[2], ed:theme[3], chapter:ci,
       cost, pull, baseRate, wait:WAITS[ci], color:ch.color,
-      desc:`${ch.blurb} Ten brand-new characters.`,
+      desc:`${ch.blurb} One hundred brand-new characters.`,
       loc: (ci < 10 && j < 10) ? ci * 10 + j : -1,
       pool:[]
     };
     if (i === PACK_TOTAL - 1) pack.name = 'The Sextillion Pack';
     else if (j >= 10) pack.name = chPackNames[j - 10] || (theme[0] + ' ' + (j + 1));
-    for (let k = 0; k < 10; k++){
+    for (let k = 0; k < CARDS_PER_PACK; k++){
       const cardIndex = CARDS.length;
-      const nm = charName(cardIndex);
+      const cp = charParts(cardIndex);
+      const nm = cp.nm;
       const bIndex = BASES.length;
       const hue = (cardIndex * 137.508) % 360;
       BASES.push({
         n:nm, s:nm, k:'critter',
         v:CRITTER_VARIANTS[(cardIndex * 7) % CRITTER_VARIANTS.length],
-        seed:cardIndex,
+        seed:cp.sub + 26 * cp.x,
         tone:hueHex(hue, 52 + (cardIndex % 6) * 6, 44 + (cardIndex % 9) * 3),
         unique:1
       });
@@ -1261,11 +1307,11 @@ function placeSpecial(packIdx, slot, name, kind, rateMul, tone){
 placeSpecial(0, 9, 'Grass', 'grass', 0.5, '#6fbf4a');
 placeSpecial(6000, 9, 'Mecha Tree Bot', 'treebot', 1, '#7fc24a');
 const STAR_BASES = [0,1,2,38,6,5,22,7,8,9];
-PACKS[PACK_TOTAL - 1].pool.forEach((ci, j) => {
+PACKS[PACK_TOTAL - 1].pool.slice(0, STAR_BASES.length).forEach((ci, j) => {
   const b = STAR_BASES[j];
   CARDS[ci] = Object.assign({}, CARDS[ci], {b, e:'classic', n:BASES[b].s, unique:1, star:1});
 });
-PACKS[PACK_TOTAL - 1].desc = 'The ten stars of the show: Phineas, Ferb, Candace, Meap, Isabella, Perry, Doofenshmirtz, Baljeet, Buford and Stacy. One card per open.';
+PACKS[PACK_TOTAL - 1].desc = 'The ten stars of the show — Phineas, Ferb, Candace, Meap, Isabella, Perry, Doofenshmirtz, Baljeet, Buford and Stacy — headline a 100-card legend pool. One card per open.';
 
 /* =========================================================
    RIVALS
@@ -1817,7 +1863,7 @@ function rid(){ return Date.now().toString(36) + '-' + Math.random().toString(36
 const DEF = {
   coins:120, cards:[], packsOpened:0, equipped:[], lifetime:120, unclaimed:0,
   upgrade:null, upgrades:[], notice:'', sound:false, fast:false, smart:true, lang:null,
-  lastSeen:0, seenVersion:'', skips:5, rivalScale:0, skipGift5:0,
+  lastSeen:0, seenVersion:'', skips:5, skipBuys:0, rivalScale:0, skipGift5:0,
   playerName:'You', rivals:null, asked:{}, gStreak:0,
   level:'Easy', category:'Characters', triviaMode:'level', q:null, answer:null, run:null, message:'', msgKind:'',
   chapter:0, group:0, pack:0, packPage:0, cardChapter:'all', page:'packs', labSearch:'', search:'', cfilter:'all', rfilter:'all', sort:'new', limit:24
@@ -1844,6 +1890,7 @@ if (!s.rivalScale){
 if (!s.asked || typeof s.asked !== 'object') s.asked = {};
 if (!Number.isFinite(s.skips) || s.skips < 0) s.skips = 0;
 if (!s.skipGift5){ s.skips = Math.max(s.skips, 5); s.skipGift5 = 1; }
+if (!Number.isFinite(s.skipBuys) || s.skipBuys < 0) s.skipBuys = 0;
 if (!Number.isFinite(s.gStreak) || s.gStreak < 0) s.gStreak = 0;
 if (!Number.isInteger(s.pack) || s.pack < 0 || s.pack >= PACKS.length) s.pack = 0;
 s.chapter = PACKS[s.pack].chapter;
@@ -1873,7 +1920,7 @@ s.upgrade = null;
 s.upgrades = s.upgrades.filter(u => u && typeof u.cardId === 'string' && Number.isFinite(u.endsAt) && !!byId(u.cardId));
 const upgradingIds = () => new Set(s.upgrades.map(u => u.cardId));
 s.equipped = [...new Set(s.equipped)].filter(id => !!byId(id)).slice(0, MAX_EQ);
-const eff = c => Math.min(CARD_RATE_CAP, (Number(c.c) || 0) * (Number(c.m) || 1) * boostMult());
+const eff = c => Math.min(CARD_EFF_CAP, (Number(c.c) || 0) * (Number(c.m) || 1) * boostMult());
 const defOf = c => CARDS[c.i];
 const packOf = c => PACKS[CARDS[c.i].p];
 const incomePerSecond = () => s.equipped.reduce((sum, id) => { const c = byId(id); return sum + (c ? eff(c) : 0); }, 0);
@@ -1916,7 +1963,7 @@ function save(){
   try {
     localStorage.setItem(KEY, JSON.stringify({
       coins:s.coins.toString(), cards:s.cards, packsOpened:s.packsOpened, equipped:s.equipped,
-      lifetime:s.lifetime, unclaimed:s.unclaimed.toString(), upgrades:s.upgrades, notice:s.notice, lastSeen:Date.now(), seenVersion:s.seenVersion, skips:s.skips, rivalScale:s.rivalScale, skipGift5:s.skipGift5,
+      lifetime:s.lifetime, unclaimed:s.unclaimed.toString(), upgrades:s.upgrades, notice:s.notice, lastSeen:Date.now(), seenVersion:s.seenVersion, skips:s.skips, skipBuys:s.skipBuys, rivalScale:s.rivalScale, skipGift5:s.skipGift5,
       sound:s.sound, fast:s.fast, smart:s.smart, lang:s.lang, playerName:s.playerName, rivals:s.rivals,
       asked:s.asked, gStreak:s.gStreak, level:s.level, category:s.category, triviaMode:s.triviaMode,
       chapter:s.chapter, group:s.group, pack:s.pack, packPage:s.packPage, cardChapter:s.cardChapter, sort:s.sort, limit:s.limit
@@ -2239,13 +2286,13 @@ function localizeDOM(root){
       [/^Open again — (.+) coins$/, d._openAgain],
       [/^Open (.+) — (.+) coins$/, d._openCta],
       [/^Need (.+) more coins\.$/, d._needMore],
-      [/^(\d+)\/10 collected$/, d._collectedN],
-      [/^10-card pool · (.+)\/s$/, d._poolLine],
+      [/^(\d+)\/100 collected$/, d._collectedN],
+      [/^100-card pool · (.+)\/s$/, d._poolLine],
       [/^5 cards$/, d._card5],
       [/^1 card$/, d._card1],
       [/^Equipped \((\d+)\/5\)$/, d._equipCount],
-      [/^Collected (\d+)\/10 · Five cards per open\.$/, d._collectedFive],
-      [/^Collected (\d+)\/10 · Only ONE card per open above 1 quadrillion coins\.$/, d._collectedOne],
+      [/^Collected (\d+)\/100 · Five cards per open\.$/, d._collectedFive],
+      [/^Collected (\d+)\/100 · Only ONE card per open above 1 quadrillion coins\.$/, d._collectedOne],
       [/^Show more \((\d+) left\)$/, d._showMoreN],
       [/^Card (\d+) of (\d+) · tap the card to flip$/, d._revealSub],
       [/^Packs ([\d,]+)–([\d,]+)$/, d._packsRange],
@@ -2267,7 +2314,7 @@ function localizeDOM(root){
     if (out) n.nodeValue = raw.replace(key, out);
   }
   root.querySelectorAll('input[placeholder]').forEach(inp => {
-    if (inp.placeholder === 'Search 100,000 cards') inp.placeholder = PH[s.lang][0];
+    if (inp.placeholder === 'Search 1,000,000 cards') inp.placeholder = PH[s.lang][0];
     else if (inp.placeholder === 'Search your collection') inp.placeholder = PH[s.lang][1];
   });
 }
@@ -2275,6 +2322,8 @@ function applyLanguage(){
   document.documentElement.lang = s.lang || 'en';
   const note = document.getElementById('incomeNote');
   if (note) note.innerHTML = t('_incomeNote');
+  const st = document.querySelector('[data-page="shop"]');
+  if (st) st.textContent = shopT('tab');
   const lb = document.getElementById('langBtn');
   if (lb){
     lb.title = t('Language');
@@ -2304,13 +2353,13 @@ function renderPacks(){
   const start = s.packPage * perPage;
   const page = packs.slice(start, start + perPage);
   const owned = ownedByChapter[s.chapter];
-  const chTotal = packs.length * 10;
+  const chTotal = packs.length * CARDS_PER_PACK;
   el.innerHTML = `
   <div class="groups">${CHAPTER_BASE.map((b, g) => `<button class="group ${g === s.group ? 'on' : ''}" data-group="${g}"><span>${b.icon}</span>${chapterName(b.name)}</button>`).join('')}</div>
   <div class="chapters">${Array.from({length: 10}, (_, k) => s.group * 10 + k).map(i => {
     const c = CHAPTERS[i];
     const o = ownedByChapter[i];
-    const total = PACKS_PER_CHAPTER * 10;
+    const total = CARDS_PER_CHAPTER;
     const pct = Math.min(100, o / total * 100).toFixed(1);
     return `<button class="chapter ${i === s.chapter ? 'on' : ''}" data-ch="${i}" style="--tone:${c.color}">
       <span class="ch-top"><span class="ch-ico">${c.icon}</span><span class="ch-no">CH ${i + 1}</span></span>
@@ -2340,13 +2389,13 @@ function renderPacks(){
       <span class="pick-top"><span class="pick-ico">${p.icon}</span><span class="pick-pull ${p.pull === 1 ? 'one' : ''}">${p.pull} card${p.pull === 1 ? '' : 's'}</span></span>
       <strong>${packName(p)}</strong>
       <span class="pick-cost">🪙 ${fmtCost(p.cost)}</span>
-      <span class="pick-meta">10-card pool · ${fmt(p.band[0])}–${fmt(p.band[1])}/s</span>
-      <span class="pick-owned">${own}/10 collected</span>
+      <span class="pick-meta">${CARDS_PER_PACK}-card pool · ${fmt(p.band[0])}–${fmt(p.band[1])}/s</span>
+      <span class="pick-owned">${own}/${CARDS_PER_PACK} collected</span>
     </button>`;
   }).join('')}</div>
   <div class="panel">
     <h3>How this works</h3>
-    <p class="hint" style="font-size:11.5px">10,000 packs · 100,000 cards. Every pack holds ten brand-new characters. Packs costing <b>1 quadrillion (Qa) or less</b> give <b>5 cards</b> per open; anything above that gives <b>1 card</b>. The final pack costs <b>1 sextillion</b>. Only your five equipped cards earn coins.</p>
+    <p class="hint" style="font-size:11.5px">10,000 packs · 1,000,000 cards. Every pack holds one hundred brand-new characters. Packs costing <b>1 quadrillion (Qa) or less</b> give <b>5 cards</b> per open; anything above that gives <b>1 card</b>. The final pack costs <b>1 sextillion</b>. Base card income caps at <b>10Qa/sec</b> — lab upgrades can push it to <b>50Qa/sec</b>. Only your five equipped cards earn coins.</p>
   </div>`;
   el.querySelectorAll('[data-group]').forEach(b => {
     b.onclick = () => {
@@ -2409,10 +2458,10 @@ function openPackModal(i){
     <div class="pack-stats">
       <div class="ps"><span>Price</span><b class="gold">🪙 ${fmtCost(p.cost)}</b></div>
       <div class="ps"><span>Cards per open</span><b>${p.pull}</b></div>
-      <div class="ps"><span>Pool</span><b>10 cards</b></div>
+      <div class="ps"><span>Pool</span><b>${CARDS_PER_PACK} cards</b></div>
       <div class="ps"><span>Rate range</span><b>${fmt(p.band[0])}–${fmt(p.band[1])}/s</b></div>
     </div>
-    <p class="hint" style="margin:2px 0 4px">Collected ${own}/10 · ${p.pull === 5 ? 'Five cards per open.' : 'Only ONE card per open in the Trillion Club.'}</p>
+    <p class="hint" style="margin:2px 0 4px">Collected ${own}/${CARDS_PER_PACK} · ${p.pull === 5 ? 'Five cards per open.' : 'Only ONE card per open above 1 quadrillion coins.'}</p>
     <div class="chips">${cards}</div>
     <div class="switches">
       <label class="switch"><input type="checkbox" id="fastSw" ${s.fast ? 'checked' : ''}> Fast open</label>
@@ -2620,7 +2669,7 @@ function renderCards(){
     <div class="slots">${slots}</div>
     <div class="sell-row"><button class="btn ghost small" id="sellDup" ${s.cards.length ? '' : 'disabled'}>Sell duplicates</button></div></section>
   <div class="toolbar">
-    <div class="search"><span>🔎</span><input id="searchBox" placeholder="Search 100,000 cards" value="${esc(s.search || '')}" maxlength="40"></div>
+    <div class="search"><span>🔎</span><input id="searchBox" placeholder="Search 1,000,000 cards" value="${esc(s.search || '')}" maxlength="40"></div>
     <div class="seg"><button data-cf="all" class="${s.cfilter === 'all' ? 'on' : ''}">All</button><button data-cf="equipped" class="${s.cfilter === 'equipped' ? 'on' : ''}">Equipped</button><button data-cf="upgraded" class="${s.cfilter === 'upgraded' ? 'on' : ''}">Upgraded</button></div>
     <select id="sortBox"><option value="new" ${s.sort === 'new' ? 'selected' : ''}>Newest</option><option value="rate" ${s.sort === 'rate' ? 'selected' : ''}>Best rate</option><option value="rarity" ${s.sort === 'rarity' ? 'selected' : ''}>Rarity</option><option value="name" ${s.sort === 'name' ? 'selected' : ''}>Name</option></select>
     <select id="chapterFilter"><option value="all" ${s.cardChapter === 'all' ? 'selected' : ''}>All chapters</option>${CHAPTERS.map((c, i) => `<option value="${i}" ${s.cardChapter === i ? 'selected' : ''}>${c.name}</option>`).join('')}</select>
@@ -2761,7 +2810,7 @@ function openUpgrade(id){
   openModal(`<button class="x" data-close>✕</button><h3>Upgrade ${esc(defOf(c).n)}?</h3>
     <p class="sub">The Upgrade-inator replaces the current multiplier.</p>
     <div class="mut-preview"><span>Current</span><b>🪙 ${fmt(eff(c))}/s (${c.m || 1}×)</b></div>
-    <div class="mut-preview"><span>Possible</span><b>${fmt(c.c)} / ${fmt(Math.min(CARD_RATE_CAP, c.c * 2))} / ${fmt(Math.min(CARD_RATE_CAP, c.c * 5))}</b></div>
+    <div class="mut-preview"><span>Possible</span><b>${fmt(c.c)} / ${fmt(Math.min(CARD_EFF_CAP, c.c * 2))} / ${fmt(Math.min(CARD_EFF_CAP, c.c * 5))}</b></div>
     <div class="mut-preview"><span>Odds</span><b>1× 55% · 2× 35% · 5× 10%</b></div>
     <div class="mut-preview"><span>Wait</span><b>${durationText(upgradeMinutes(c))}</b></div>
     <div class="mut-preview"><span>Cost</span><b class="gold">🪙 ${fmtCost(cost)}</b></div>
@@ -2799,6 +2848,8 @@ function showUpdate(){
     <button class="btn primary wide" data-close>Let's play</button>`);
   const card = document.querySelector('#modal .modal-card');
   if (card) card.classList.add('upd-card');
+  const hist = card && card.querySelector('.upd-hist');
+  if (hist) hist.scrollTop = hist.scrollHeight;
 }
 function showOfflineReport(){
   const r = offlineReport;
@@ -2995,6 +3046,403 @@ function renderTop(){
 }
 
 /* =========================================================
+   SPECIAL SHOP
+   ========================================================= */
+const SHOP_T = {
+ "en": {
+  "tab": "Shop",
+  "title": "Special Shop",
+  "sub": "Spend your coins on extras: lab skips, random cards and multi-card bundles.",
+  "buy": "Buy",
+  "need": "Need {0} more coins",
+  "owned": "You have {0} lab skips",
+  "done": "Done",
+  "spent": "Spent",
+  "balance": "Balance",
+  "skipName": "Lab Skip",
+  "skipTag": "Instant finish",
+  "skipDesc": "Instantly finish one running upgrade. +1 permanent lab skip.",
+  "skipHint": "The price doubles after every skip purchase.",
+  "skip5Name": "Lab Skip ×5",
+  "skip5Desc": "Five lab skips for the price of four.",
+  "randName": "Random Card",
+  "randTag": "From your best pack",
+  "randDesc": "One random card from your best pack, with the same rarity odds as opening it.",
+  "rand5Name": "Random ×5",
+  "rand5Desc": "Five random cards from your best pack — 20% off per card.",
+  "rand10Name": "Random ×10",
+  "rand10Desc": "Ten random cards from your best pack — the best value per card.",
+  "bestLine": "Random cards roll from your best pack: Pack {0} — {1} · {2}-card pool.",
+  "pullTitle": "Shop pull",
+  "pullSub": "{0} random card(s) from {1} added to your collection.",
+  "toastSkip": "Lab skips +{0} · you now have {1}",
+  "toastRand": "Shop pull: +{0} card(s) from {1}",
+  "howTitle": "Shop notes",
+  "howBody": "Lab skip prices double after every skip purchase and scale with your best pack. Random cards always roll from the highest pack you own a card from, so you can never pull from a pack you have not reached."
+ },
+ "zh": {
+  "tab": "商店",
+  "title": "特别商店",
+  "sub": "用金币购买额外好物：实验室跳过券、随机卡牌和多卡优惠包。",
+  "buy": "购买",
+  "need": "还差 {0} 金币",
+  "owned": "拥有 {0} 张跳过券",
+  "done": "完成",
+  "spent": "花费",
+  "balance": "余额",
+  "skipName": "实验室跳过券",
+  "skipTag": "立即完成",
+  "skipDesc": "立即完成一个进行中的升级，永久获得 1 次跳过。",
+  "skipHint": "每次购买跳过券后，下一次价格翻倍。",
+  "skip5Name": "实验室跳过券 ×5",
+  "skip5Desc": "5 张跳过券，只需 4 张的价格。",
+  "randName": "随机卡牌",
+  "randTag": "来自最好的卡包",
+  "randDesc": "从你最好的卡包中随机抽 1 张卡，稀有度概率与开包相同。",
+  "rand5Name": "随机卡牌 ×5",
+  "rand5Desc": "从你最好的卡包中随机抽 5 张卡，单张便宜 20%。",
+  "rand10Name": "随机卡牌 ×10",
+  "rand10Desc": "从你最好的卡包中随机抽 10 张卡，单张最划算。",
+  "bestLine": "随机卡牌来自你已拥有的最好卡包：第 {0} 包 — {1} · {2} 张卡池。",
+  "pullTitle": "商店抽卡",
+  "pullSub": "来自 {1} 的 {0} 张随机卡牌已加入收藏。",
+  "toastSkip": "跳过券 +{0} · 现在共有 {1} 张",
+  "toastRand": "商店抽卡：+{0} 张（{1}）",
+  "howTitle": "商店说明",
+  "howBody": "跳过券价格随你最好的卡包提升，且每次购买后翻倍。随机卡牌始终来自你已拥有卡牌的最高级卡包，不会抽到你尚未拥有的卡包。"
+ },
+ "es": {
+  "tab": "Tienda",
+  "title": "Tienda especial",
+  "sub": "Gasta tus monedas en extras: saltos de laboratorio, cartas aleatorias y lotes.",
+  "buy": "Comprar",
+  "need": "Faltan {0} monedas",
+  "owned": "Tienes {0} saltos de laboratorio",
+  "done": "Listo",
+  "spent": "Gastado",
+  "balance": "Saldo",
+  "skipName": "Salto de laboratorio",
+  "skipTag": "Fin instantáneo",
+  "skipDesc": "Termina al instante una mejora en curso. +1 salto permanente.",
+  "skipHint": "El precio se duplica tras cada compra de saltos.",
+  "skip5Name": "Salto de laboratorio ×5",
+  "skip5Desc": "Cinco saltos por el precio de cuatro.",
+  "randName": "Carta aleatoria",
+  "randTag": "De tu mejor sobre",
+  "randDesc": "Una carta aleatoria de tu mejor sobre, con las mismas probabilidades de rareza que abrirlo.",
+  "rand5Name": "Aleatoria ×5",
+  "rand5Desc": "Cinco cartas aleatorias de tu mejor sobre, un 20% menos por carta.",
+  "rand10Name": "Aleatoria ×10",
+  "rand10Desc": "Diez cartas aleatorias de tu mejor sobre: mejor precio por carta.",
+  "bestLine": "Las cartas aleatorias salen de tu mejor sobre: Sobre {0} — {1} · fondo de {2} cartas.",
+  "pullTitle": "Tirada de tienda",
+  "pullSub": "{0} carta(s) aleatoria(s) de {1} añadidas a tu colección.",
+  "toastSkip": "Saltos +{0} · ahora tienes {1}",
+  "toastRand": "Tirada: +{0} carta(s) de {1}",
+  "howTitle": "Notas de la tienda",
+  "howBody": "El precio de los saltos se duplica con cada compra y sube con tu mejor sobre. Las cartas aleatorias siempre salen del sobre más alto del que tengas alguna carta."
+ },
+ "it": {
+  "tab": "Negozio",
+  "title": "Negozio speciale",
+  "sub": "Spendi le monete in extra: salti di laboratorio, carte casuali e pacchetti.",
+  "buy": "Compra",
+  "need": "Mancano {0} monete",
+  "owned": "Hai {0} salti di laboratorio",
+  "done": "Fatto",
+  "spent": "Speso",
+  "balance": "Saldo",
+  "skipName": "Salto di laboratorio",
+  "skipTag": "Fine istantanea",
+  "skipDesc": "Completa subito un potenziamento in corso. +1 salto permanente.",
+  "skipHint": "Il prezzo raddoppia dopo ogni acquisto di salti.",
+  "skip5Name": "Salto di laboratorio ×5",
+  "skip5Desc": "Cinque salti al prezzo di quattro.",
+  "randName": "Carta casuale",
+  "randTag": "Dal tuo pacchetto migliore",
+  "randDesc": "Una carta casuale dal tuo pacchetto migliore, con le stesse probabilità di rarità.",
+  "rand5Name": "Casuali ×5",
+  "rand5Desc": "Cinque carte casuali dal tuo pacchetto migliore, 20% in meno a carta.",
+  "rand10Name": "Casuali ×10",
+  "rand10Desc": "Dieci carte casuali dal tuo pacchetto migliore: miglior valore per carta.",
+  "bestLine": "Le carte casuali escono dal tuo pacchetto migliore: Pacchetto {0} — {1} · pool di {2} carte.",
+  "pullTitle": "Estrazione negozio",
+  "pullSub": "{0} carta/e casuale/i da {1} aggiunte alla collezione.",
+  "toastSkip": "Salti +{0} · ora ne hai {1}",
+  "toastRand": "Estrazione: +{0} carta/e da {1}",
+  "howTitle": "Note del negozio",
+  "howBody": "Il prezzo dei salti raddoppia a ogni acquisto e cresce col tuo pacchetto migliore. Le carte casuali escono sempre dal pacchetto più alto di cui possiedi una carta."
+ },
+ "fr": {
+  "tab": "Boutique",
+  "title": "Boutique spéciale",
+  "sub": "Dépense tes pièces en bonus : sauts de labo, cartes aléatoires et lots.",
+  "buy": "Acheter",
+  "need": "Il manque {0} pièces",
+  "owned": "Tu as {0} sauts de labo",
+  "done": "Terminé",
+  "spent": "Dépensé",
+  "balance": "Solde",
+  "skipName": "Saut de labo",
+  "skipTag": "Fin instantanée",
+  "skipDesc": "Termine instantanément une amélioration en cours. +1 saut permanent.",
+  "skipHint": "Le prix double après chaque achat de saut.",
+  "skip5Name": "Saut de labo ×5",
+  "skip5Desc": "Cinq sauts pour le prix de quatre.",
+  "randName": "Carte aléatoire",
+  "randTag": "De ton meilleur pack",
+  "randDesc": "Une carte aléatoire de ton meilleur pack, avec les mêmes chances de rareté qu'en l'ouvrant.",
+  "rand5Name": "Aléatoires ×5",
+  "rand5Desc": "Cinq cartes aléatoires de ton meilleur pack, 20 % de moins par carte.",
+  "rand10Name": "Aléatoires ×10",
+  "rand10Desc": "Dix cartes aléatoires de ton meilleur pack : meilleur prix par carte.",
+  "bestLine": "Les cartes aléatoires viennent de ton meilleur pack : Pack {0} — {1} · réserve de {2} cartes.",
+  "pullTitle": "Tirage boutique",
+  "pullSub": "{0} carte(s) aléatoire(s) de {1} ajoutée(s) à ta collection.",
+  "toastSkip": "Sauts +{0} · tu en as maintenant {1}",
+  "toastRand": "Tirage : +{0} carte(s) de {1}",
+  "howTitle": "Notes boutique",
+  "howBody": "Le prix des sauts double à chaque achat et suit ton meilleur pack. Les cartes aléatoires viennent toujours du pack le plus élevé dont tu possèdes une carte."
+ },
+ "ja": {
+  "tab": "ショップ",
+  "title": "特別ショップ",
+  "sub": "コインで追加アイテムを購入：ラボスキップ、ランダムカード、まとめ買い。",
+  "buy": "購入",
+  "need": "あと {0} コイン",
+  "owned": "ラボスキップ所持：{0}",
+  "done": "完了",
+  "spent": "消費",
+  "balance": "残高",
+  "skipName": "ラボスキップ",
+  "skipTag": "即時完了",
+  "skipDesc": "進行中のアップグレードを即完了。永続スキップ +1。",
+  "skipHint": "スキップを購入するたびに次の価格が倍になります。",
+  "skip5Name": "ラボスキップ ×5",
+  "skip5Desc": "5回分のスキップを4回分の価格で。",
+  "randName": "ランダムカード",
+  "randTag": "最高パックから",
+  "randDesc": "最高パックからランダムに1枚。レア度の確率は開封時と同じ。",
+  "rand5Name": "ランダム ×5",
+  "rand5Desc": "最高パックからランダムに5枚。1枚あたり20%オフ。",
+  "rand10Name": "ランダム ×10",
+  "rand10Desc": "最高パックからランダムに10枚。1枚あたり最もお得。",
+  "bestLine": "ランダムカードの対象：最高パック 第{0}パック — {1} · {2}枚プール。",
+  "pullTitle": "ショップ抽選",
+  "pullSub": "{1} から {0} 枚をコレクションに追加しました。",
+  "toastSkip": "スキップ +{0} · 合計 {1}",
+  "toastRand": "ショップ抽選：+{0} 枚（{1}）",
+  "howTitle": "ショップの注意",
+  "howBody": "スキップ価格は購入ごとに倍になり、最高パックに応じて上がります。ランダムカードはカードを所持している最も高いパックから抽選されます。"
+ },
+ "de": {
+  "tab": "Shop",
+  "title": "Spezial-Shop",
+  "sub": "Gib deine Münzen für Extras aus: Labor-Skips, Zufallskarten und Pakete.",
+  "buy": "Kaufen",
+  "need": "Es fehlen {0} Münzen",
+  "owned": "Du hast {0} Labor-Skips",
+  "done": "Fertig",
+  "spent": "Ausgegeben",
+  "balance": "Guthaben",
+  "skipName": "Labor-Skip",
+  "skipTag": "Sofort fertig",
+  "skipDesc": "Beendet ein laufendes Upgrade sofort. +1 dauerhafter Skip.",
+  "skipHint": "Der Preis verdoppelt sich nach jedem Skip-Kauf.",
+  "skip5Name": "Labor-Skip ×5",
+  "skip5Desc": "Fünf Skips zum Preis von vier.",
+  "randName": "Zufallskarte",
+  "randTag": "Aus deinem besten Paket",
+  "randDesc": "Eine Zufallskarte aus deinem besten Paket, mit denselben Seltenheits-Chancen.",
+  "rand5Name": "Zufall ×5",
+  "rand5Desc": "Fünf Zufallskarten aus deinem besten Paket — 20% günstiger pro Karte.",
+  "rand10Name": "Zufall ×10",
+  "rand10Desc": "Zehn Zufallskarten aus deinem besten Paket — bester Preis pro Karte.",
+  "bestLine": "Zufallskarten kommen aus deinem besten Paket: Paket {0} — {1} · {2}-Karten-Pool.",
+  "pullTitle": "Shop-Ziehung",
+  "pullSub": "{0} Zufallskarte(n) aus {1} zur Sammlung hinzugefügt.",
+  "toastSkip": "Skips +{0} · du hast jetzt {1}",
+  "toastRand": "Shop-Ziehung: +{0} Karte(n) aus {1}",
+  "howTitle": "Shop-Hinweise",
+  "howBody": "Skip-Preise verdoppeln sich bei jedem Kauf und richten sich nach deinem besten Paket. Zufallskarten kommen immer aus dem höchsten Paket, aus dem du eine Karte besitzt."
+ },
+ "pt": {
+  "tab": "Loja",
+  "title": "Loja especial",
+  "sub": "Gaste suas moedas em extras: pulos de laboratório, cartas aleatórias e pacotes.",
+  "buy": "Comprar",
+  "need": "Faltam {0} moedas",
+  "owned": "Você tem {0} pulos de laboratório",
+  "done": "Pronto",
+  "spent": "Gasto",
+  "balance": "Saldo",
+  "skipName": "Pulo de laboratório",
+  "skipTag": "Fim instantâneo",
+  "skipDesc": "Conclui na hora uma melhoria em andamento. +1 pulo permanente.",
+  "skipHint": "O preço dobra após cada compra de pulos.",
+  "skip5Name": "Pulo de laboratório ×5",
+  "skip5Desc": "Cinco pulos pelo preço de quatro.",
+  "randName": "Carta aleatória",
+  "randTag": "Do seu melhor pacote",
+  "randDesc": "Uma carta aleatória do seu melhor pacote, com as mesmas chances de raridade.",
+  "rand5Name": "Aleatórias ×5",
+  "rand5Desc": "Cinco cartas aleatórias do seu melhor pacote — 20% mais baratas por carta.",
+  "rand10Name": "Aleatórias ×10",
+  "rand10Desc": "Dez cartas aleatórias do seu melhor pacote — melhor valor por carta.",
+  "bestLine": "As cartas aleatórias vêm do seu melhor pacote: Pacote {0} — {1} · pool de {2} cartas.",
+  "pullTitle": "Sorteio da loja",
+  "pullSub": "{0} carta(s) aleatória(s) de {1} adicionada(s) à coleção.",
+  "toastSkip": "Pulos +{0} · agora você tem {1}",
+  "toastRand": "Sorteio: +{0} carta(s) de {1}",
+  "howTitle": "Notas da loja",
+  "howBody": "O preço dos pulos dobra a cada compra e acompanha seu melhor pacote. Cartas aleatórias sempre vêm do pacote mais alto do qual você tem alguma carta."
+ },
+ "ko": {
+  "tab": "상점",
+  "title": "특별 상점",
+  "sub": "코인으로 추가 아이템을 구매하세요: 연구소 스킵, 랜덤 카드, 묶음 상품.",
+  "buy": "구매",
+  "need": "{0} 코인 부족",
+  "owned": "보유 스킵: {0}",
+  "done": "완료",
+  "spent": "지출",
+  "balance": "잔액",
+  "skipName": "연구소 스킵",
+  "skipTag": "즉시 완료",
+  "skipDesc": "진행 중인 업그레이드를 즉시 완료합니다. 영구 스킵 +1.",
+  "skipHint": "스킵을 구매할 때마다 다음 가격이 두 배가 됩니다.",
+  "skip5Name": "연구소 스킵 ×5",
+  "skip5Desc": "스킵 5개를 4개 가격으로.",
+  "randName": "랜덤 카드",
+  "randTag": "최고 팩에서",
+  "randDesc": "최고 팩에서 무작위 카드 1장. 희귀도 확률은 개봉과 동일합니다.",
+  "rand5Name": "랜덤 ×5",
+  "rand5Desc": "최고 팩에서 무작위 카드 5장 — 장당 20% 할인.",
+  "rand10Name": "랜덤 ×10",
+  "rand10Desc": "최고 팩에서 무작위 카드 10장 — 장당 최고 가치.",
+  "bestLine": "랜덤 카드 대상: 최고 팩 {0}번 — {1} · {2}장 풀.",
+  "pullTitle": "상점 뽑기",
+  "pullSub": "{1}에서 {0}장을 컬렉션에 추가했습니다.",
+  "toastSkip": "스킵 +{0} · 현재 {1}개",
+  "toastRand": "상점 뽑기: +{0}장 ({1})",
+  "howTitle": "상점 안내",
+  "howBody": "스킵 가격은 구매할 때마다 두 배가 되며 최고 팩에 따라 달라집니다. 랜덤 카드는 카드를 보유한 가장 높은 팩에서만 나옵니다."
+ },
+ "ru": {
+  "tab": "Магазин",
+  "title": "Особый магазин",
+  "sub": "Тратьте монеты на бонусы: пропуски лаборатории, случайные карты и наборы.",
+  "buy": "Купить",
+  "need": "Не хватает {0} монет",
+  "owned": "У вас {0} пропусков",
+  "done": "Готово",
+  "spent": "Потрачено",
+  "balance": "Баланс",
+  "skipName": "Пропуск лаборатории",
+  "skipTag": "Мгновенно",
+  "skipDesc": "Мгновенно завершает текущую прокачку. +1 постоянный пропуск.",
+  "skipHint": "Цена удваивается после каждой покупки пропусков.",
+  "skip5Name": "Пропуск лаборатории ×5",
+  "skip5Desc": "Пять пропусков по цене четырёх.",
+  "randName": "Случайная карта",
+  "randTag": "Из лучшего пака",
+  "randDesc": "Одна случайная карта из лучшего пака с теми же шансами редкости.",
+  "rand5Name": "Случайные ×5",
+  "rand5Desc": "Пять случайных карт из лучшего пака — на 20% выгоднее за карту.",
+  "rand10Name": "Случайные ×10",
+  "rand10Desc": "Десять случайных карт из лучшего пака — выгоднее всего за карту.",
+  "bestLine": "Случайные карты берутся из лучшего пака: Пак {0} — {1} · пул из {2} карт.",
+  "pullTitle": "Розыгрыш магазина",
+  "pullSub": "{0} случайных карт(ы) из {1} добавлены в коллекцию.",
+  "toastSkip": "Пропуски +{0} · теперь у вас {1}",
+  "toastRand": "Розыгрыш: +{0} карт(ы) из {1}",
+  "howTitle": "Примечания",
+  "howBody": "Цена пропусков удваивается после каждой покупки и зависит от лучшего пака. Случайные карты всегда берутся из самого высокого пака, из которого у вас есть карта."
+ }
+};
+function shopT(k){ const d = SHOP_T[s.lang] || SHOP_T.en; return d[k] !== undefined ? d[k] : SHOP_T.en[k]; }
+function shopFill(k, vals){ let out = shopT(k); vals.forEach((v, i) => { out = out.split('{' + i + '}').join(v); }); return out; }
+function bestPackIdx(){
+  let m = 0;
+  for (const c of s.cards){ const p = CARDS[c.i].p; if (p > m) m = p; }
+  return m;
+}
+function bestPack(){ return PACKS[Math.max(0, Math.min(PACKS.length - 1, bestPackIdx()))]; }
+function skipMult(){ return 1n << BigInt(Math.min(s.skipBuys || 0, 30)); }
+function shopPrice(kind){
+  const base = costBI(bestPack().cost);
+  if (kind === 'skip') return base * skipMult();
+  if (kind === 'skip5') return base * 4n * skipMult();
+  if (kind === 'rand1') return (base * 3n + 4n) / 5n;
+  if (kind === 'rand5') return (base * 5n + 1n) / 2n;
+  if (kind === 'rand10') return (base * 9n + 1n) / 2n;
+  return base;
+}
+const SHOP_ITEMS = [
+  {k:'skip', ico:'⚡', name:'skipName', desc:'skipDesc', tag:'skipTag'},
+  {k:'skip5', ico:'⚡', name:'skip5Name', desc:'skip5Desc', tag:'skipTag'},
+  {k:'rand1', ico:'🎲', name:'randName', desc:'randDesc', tag:'randTag'},
+  {k:'rand5', ico:'🎁', name:'rand5Name', desc:'rand5Desc', tag:'randTag'},
+  {k:'rand10', ico:'💎', name:'rand10Name', desc:'rand10Desc', tag:'randTag'}
+];
+function shopBuy(kind){
+  const price = shopPrice(kind);
+  if (s.coins < price){ toast(shopFill('need', [fmtCost(price - s.coins)]), 'bad'); sfx('error'); return; }
+  const bp = bestPack();
+  if (kind === 'skip' || kind === 'skip5'){
+    const add = kind === 'skip' ? 1 : 5;
+    s.coins -= price;
+    s.skips += add;
+    s.skipBuys = (s.skipBuys || 0) + 1;
+    lastPurchase = {cost:price, balance:s.coins};
+    flashCoins(); sfx('claim'); save(); render();
+    toast(shopFill('toastSkip', [add, s.skips]), 'good');
+    return;
+  }
+  const n = kind === 'rand1' ? 1 : kind === 'rand5' ? 5 : 10;
+  s.coins -= price;
+  lastPurchase = {cost:price, balance:s.coins};
+  flashCoins();
+  const pulled = Array.from({length:n}, () => drawCard(bp));
+  s.cards.push(...pulled);
+  if (s.smart) smartEquip(pulled);
+  save(); sfx('rare'); render();
+  toast(shopFill('toastRand', [n, packName(bp)]), 'good');
+  showShopPull(pulled, bp, price);
+}
+function showShopPull(pulled, bp, price){
+  openModal(`<button class="x" data-close>✕</button>
+    <h3>${shopT('pullTitle')}</h3>
+    <p class="sub">${esc(shopFill('pullSub', [pulled.length, packName(bp)]))}</p>
+    <div class="mut-preview"><span>${shopT('spent')}</span><b class="gold">− 🪙 ${fmtCost(price)}</b></div>
+    <div class="mut-preview"><span>${shopT('balance')}</span><b>🪙 ${fmt(s.coins)}</b></div>
+    <div class="sum-grid" style="margin-top:10px">${pulled.map(c => `<div>${cardHTML(c, {})}</div>`).join('')}</div>
+    <button class="btn primary wide" data-close>${shopT('done')}</button>`);
+}
+function renderShop(){
+  const bp = bestPack();
+  const packLine = shopFill('bestLine', [(bp.i + 1).toLocaleString(), esc(packName(bp)), CARDS_PER_PACK]);
+  el.innerHTML = `
+  <div class="page-head"><h2>🛒 ${shopT('title')}</h2><p class="sub">${shopT('sub')}</p></div>
+  <div class="panel shop-banner"><span class="shop-banner-ico">🎯</span><p>${packLine}</p></div>
+  <div class="shop-grid">${SHOP_ITEMS.map(it => {
+    const price = shopPrice(it.k);
+    const can = s.coins >= price;
+    const extra = it.k === 'skip' ? `<p class="hint shop-owned">${esc(shopFill('owned', [s.skips]))} · ${shopT('skipHint')}</p>` : '';
+    return `<div class="shop-item" data-item="${it.k}">
+      <div class="shop-top"><span class="shop-ico">${it.ico}</span><div><h3>${shopT(it.name)}</h3><span class="shop-tag">${shopT(it.tag)}</span></div></div>
+      <p class="sub">${shopT(it.desc)}</p>
+      ${extra}
+      <div class="shop-buyrow"><b class="gold">🪙 ${fmtCost(price)}</b>
+        <button class="btn primary small" data-shop="${it.k}" ${can ? '' : 'disabled'}>${shopT('buy')}</button></div>
+      ${can ? '' : `<p class="hint shop-need">${esc(shopFill('need', [fmtCost(price - s.coins)]))}</p>`}
+    </div>`;
+  }).join('')}</div>
+  <div class="panel"><h3>${shopT('howTitle')}</h3><p class="hint" style="font-size:11.5px">${shopT('howBody')}</p></div>`;
+  el.querySelectorAll('[data-shop]').forEach(b => { b.onclick = () => shopBuy(b.dataset.shop); });
+}
+
+/* =========================================================
    ROUTER / BOOT
    ========================================================= */
 function render(){
@@ -3005,6 +3453,7 @@ function render(){
   else if (s.page === 'reveal') renderReveal();
   else if (s.page === 'cards') renderCards();
   else if (s.page === 'lab') renderLab();
+  else if (s.page === 'shop') renderShop();
   else if (s.page === 'trivia') renderTrivia();
   else if (s.page === 'top') renderTop();
   updateHUD();
