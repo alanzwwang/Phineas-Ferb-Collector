@@ -175,6 +175,29 @@ p{margin:0 0 8px}
 .shop-buyrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .shop-buyrow b{font-size:14px}
 .shop-need{margin:5px 0 0!important;font-size:9.5px!important;color:#ffb3a7}
+.shop-need:empty{display:none}
+.shop-banner>div{min-width:0}
+.shop-anchor{margin-top:2px!important;font-size:10px!important;color:#9df5e0!important}
+.shop-qtyrow{display:flex;align-items:center;gap:6px;margin:8px 0 8px;flex-wrap:wrap}
+.shop-qlabel{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:#9df5e0;font-weight:900}
+.shop-qtyrow input{width:74px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:8px;
+  color:#fff;font-size:13px;font-weight:900;padding:6px 8px;outline:none}
+.shop-qtyrow input:focus{border-color:rgba(84,232,206,.6)}
+.shop-unit{font-size:10px;color:#a9bcd8}
+.shop-qtyrow .gold{margin-left:auto;font-size:13px}
+.shop-item .btn.wide{font-size:11px}
+.shop-sell .sell-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 0;
+  border-bottom:1px dashed rgba(255,255,255,.09)}
+.shop-sell .sell-row:last-of-type{border-bottom:0}
+.sell-info{min-width:0;flex:1 1 150px}
+.sell-info b{display:block;font-size:11.5px}
+.sell-info .hint{display:block;font-size:9.5px;margin:2px 0 0}
+.sell-ctrl{display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:auto}
+.sell-ctrl input{width:56px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:8px;
+  color:#fff;font-size:12px;font-weight:900;padding:5px 6px;outline:none}
+.sell-out{font-size:10px;color:#a9bcd8;white-space:nowrap}
+.sell-out b{color:var(--gold);font-size:11px}
+.shop-sell .btn.small{padding:6px 10px;font-size:10px;white-space:nowrap}
 #bulkBtn{font-size:10.5px}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 9px;
   font-size:10.5px;color:#a9bcd8;letter-spacing:.02em}
@@ -643,7 +666,7 @@ const MAX_EQ = 5;
 const KEY = 'pf_summer_collector_v2';
 /* release version + what this build adds (bump both on every update)
    every release uses a three-part number: major.feature.patch */
-const VERSION = '4.4.8';
+const VERSION = '4.4.9';
 /* ADMIN ABUSE event: ended in 4.1.1 — production is back to 1x */
 const CARD_RATE_CAP = 1e16; // base card cap: 10 quadrillion (10Qa) coins/sec before lab buffs
 const LAB_MAX_MULT = 5; // highest Upgrade-inator multiplier
@@ -687,12 +710,13 @@ const RELEASES = [
   ['4.3.5', 'Generated with Zhipu AI credit'],
   ['4.4.0', 'Bulk buy: open up to 500 packs at once'],
   ['4.4.8', '1,000,000 characters · 100-card packs · 10Qa base cap · Special Shop'],
+  ['4.4.9', 'Special Shop bulk buy · sell-backs at 1/10 paid · wallet-scaled prices'],
 ];
 const WHATS_NEW = [
-  '<b>1,000,000 characters</b> — every pack now holds 100 brand-new names, and each chapter has 10,000 cards',
-  'New base cap: a card earns at most <b>10Qa/sec</b> — and a <b>5× lab buff</b> takes it up to <b>50Qa/sec</b>',
-  '<b>Special Shop</b> — buy lab skips, random cards and multi-card bundles with your coins',
-  'Bulk buy, exact big-integer balances and all 100 chapters are still here'
+  '<b>Special Shop bulk buy</b> — type any quantity: lab skips (each one doubles the next price) or random cards (up to 100, cheaper per card in bulk)',
+  '<b>Sell back for 1/10 of what you paid</b> — sell purchased lab skips and shop-bought cards for 10% of their purchase price',
+  'Shop prices now <b>scale with your wallet</b>: 5 minutes of income, 2% of your coins, or your best pack — whichever is highest',
+  'A collector earning 100Qi/sec now sees shop prices of 30Sx and up'
 ];
 const INK = '#121a2c';
 
@@ -1863,7 +1887,7 @@ function rid(){ return Date.now().toString(36) + '-' + Math.random().toString(36
 const DEF = {
   coins:120, cards:[], packsOpened:0, equipped:[], lifetime:120, unclaimed:0,
   upgrade:null, upgrades:[], notice:'', sound:false, fast:false, smart:true, lang:null,
-  lastSeen:0, seenVersion:'', skips:5, skipBuys:0, rivalScale:0, skipGift5:0,
+  lastSeen:0, seenVersion:'', skips:5, skipBuys:0, skipVault:[], rivalScale:0, skipGift5:0,
   playerName:'You', rivals:null, asked:{}, gStreak:0,
   level:'Easy', category:'Characters', triviaMode:'level', q:null, answer:null, run:null, message:'', msgKind:'',
   chapter:0, group:0, pack:0, packPage:0, cardChapter:'all', page:'packs', labSearch:'', search:'', cfilter:'all', rfilter:'all', sort:'new', limit:24
@@ -1891,6 +1915,9 @@ if (!s.asked || typeof s.asked !== 'object') s.asked = {};
 if (!Number.isFinite(s.skips) || s.skips < 0) s.skips = 0;
 if (!s.skipGift5){ s.skips = Math.max(s.skips, 5); s.skipGift5 = 1; }
 if (!Number.isFinite(s.skipBuys) || s.skipBuys < 0) s.skipBuys = 0;
+if (!Array.isArray(s.skipVault)) s.skipVault = [];
+s.skipVault = s.skipVault.filter(v => (typeof v === 'string' && /^\d+$/.test(v)) || Number.isInteger(v)).map(v => String(v));
+if (s.skipVault.length > s.skips) s.skipVault = s.skipVault.slice(s.skipVault.length - s.skips);
 if (!Number.isFinite(s.gStreak) || s.gStreak < 0) s.gStreak = 0;
 if (!Number.isInteger(s.pack) || s.pack < 0 || s.pack >= PACKS.length) s.pack = 0;
 s.chapter = PACKS[s.pack].chapter;
@@ -1930,7 +1957,13 @@ const chapterOwned = ci => new Set(s.cards.filter(c => PACKS[CARDS[c.i].p].chapt
 const hasCard = ci => s.cards.some(c => c.i === ci);
 const upgradeMinutes = c => (packOf(c).wait || 15) + 2 * c.t;
 const upgradeCost = c => 2 * packOf(c).cost;
-const sellPrice = c => Math.max(1, Math.floor(packOf(c).cost * 0.1));
+/* cards bought in the Special Shop sell back for 1/10 of what you paid;
+   pack cards keep the 10%-of-pack-price rule */
+const sellPrice = c => {
+  if (c && typeof c.paid === 'string' && /^\d+$/.test(c.paid)){ const v = BigInt(c.paid) / 10n; return v > 0n ? v : 1n; }
+  const v = costBI(packOf(c).cost) / 10n;
+  return v > 0n ? v : 1n;
+};
 
 /* offline earnings: 50% for the first 2 hours, 25% up to 24 hours, 10% after that (no cap) */
 const OFFLINE_RATE_1 = 0.5, OFFLINE_RATE_2 = 0.25, OFFLINE_RATE_3 = 0.1;
@@ -1963,7 +1996,7 @@ function save(){
   try {
     localStorage.setItem(KEY, JSON.stringify({
       coins:s.coins.toString(), cards:s.cards, packsOpened:s.packsOpened, equipped:s.equipped,
-      lifetime:s.lifetime, unclaimed:s.unclaimed.toString(), upgrades:s.upgrades, notice:s.notice, lastSeen:Date.now(), seenVersion:s.seenVersion, skips:s.skips, skipBuys:s.skipBuys, rivalScale:s.rivalScale, skipGift5:s.skipGift5,
+      lifetime:s.lifetime, unclaimed:s.unclaimed.toString(), upgrades:s.upgrades, notice:s.notice, lastSeen:Date.now(), seenVersion:s.seenVersion, skips:s.skips, skipBuys:s.skipBuys, skipVault:s.skipVault, rivalScale:s.rivalScale, skipGift5:s.skipGift5,
       sound:s.sound, fast:s.fast, smart:s.smart, lang:s.lang, playerName:s.playerName, rivals:s.rivals,
       asked:s.asked, gStreak:s.gStreak, level:s.level, category:s.category, triviaMode:s.triviaMode,
       chapter:s.chapter, group:s.group, pack:s.pack, packPage:s.packPage, cardChapter:s.cardChapter, sort:s.sort, limit:s.limit
@@ -2121,6 +2154,12 @@ function useLabSkip(cardId){
   if (!job) return;
   if (!s.skips){ toast('No lab skips left', 'bad'); return; }
   s.skips--;
+  /* free starter skips are spent first; after that the cheapest purchased skip leaves the resale vault */
+  if (s.skips < s.skipVault.length){
+    const sorted = skipVaultSorted();
+    sorted.shift();
+    s.skipVault = sorted;
+  }
   const msg = finishUpgrade(job);
   s.notice = msg;
   save(); sfx('rare'); render();
@@ -2152,7 +2191,7 @@ function sellDuplicates(){
     extras.push(...arr.slice(1));
   }
   if (!extras.length){ toast('No unequipped duplicates to sell', 'bad'); return; }
-  const total = extras.reduce((sum, c) => sum + sellPrice(c), 0);
+  const total = extras.reduce((sum, c) => sum + sellPrice(c), 0n);
   openModal(`<button class="x" data-close>✕</button><h3>Sell duplicates?</h3>
     <p class="sub">Sell <b>${extras.length}</b> unequipped duplicate cards for <b>${fmt(total)} coins</b>? One copy of each card and all equipped cards are kept.</p>
     <button class="btn primary wide" id="confirmSellDup">Sell ${extras.length} cards</button>
@@ -2786,10 +2825,11 @@ function openDetail(id){
       <div class="kv"><span>Effective rate</span><b class="gold">🪙 ${fmt(eff(c))}/sec</b></div>
       <div class="kv"><span>Upgrade cost</span><b>🪙 ${fmtCost(upgradeCost(c))}</b></div>
       <div class="kv"><span>Upgrade wait</span><b>${durationText(upgradeMinutes(c))}</b></div>
+      ${c.paid ? `<div class="kv"><span>Bought for</span><b>🪙 ${fmtCost(c.paid)}</b></div>` : ''}
       <button class="btn primary wide" id="dEq" ${!active && full ? 'disabled' : ''}>${active ? 'Unequip card' : 'Equip card'}</button>
       <button class="btn ghost wide" id="dUp" ${s.upgrades.some(u => u.cardId === c.id) ? 'disabled' : ''}>${s.upgrades.some(u => u.cardId === c.id) ? '⚗ Upgrade running' : '⚗ Start upgrade'}</button>
       <button class="btn ghost wide" id="dSell" ${active ? 'disabled' : ''}>Sell for 🪙 ${fmt(sellPrice(c))}</button>
-      <p class="hint" style="margin:7px 0 0">${active ? 'Unequip the card before selling it.' : 'Selling returns 10% of the pack price.'} A 1× upgrade result can lower an upgraded card; the card is never lost.</p></div>`);
+      <p class="hint" style="margin:7px 0 0">${active ? 'Unequip the card before selling it.' : (c.paid ? 'Shop card: selling returns 1/10 of what you paid.' : 'Selling returns 10% of the pack price.')} A 1× upgrade result can lower an upgraded card; the card is never lost.</p></div>`);
   const eq = document.getElementById('dEq');
   if (eq) eq.onclick = () => {
     if (active) s.equipped = s.equipped.filter(x => x !== c.id);
@@ -3052,312 +3092,422 @@ const SHOP_T = {
  "en": {
   "tab": "Shop",
   "title": "Special Shop",
-  "sub": "Spend your coins on extras: lab skips, random cards and multi-card bundles.",
+  "sub": "Spend your coins on extras: lab skips and random cards. Buy in bulk and sell anything back for 1/10 of what you paid.",
   "buy": "Buy",
+  "buyN": "Buy {0}",
   "need": "Need {0} more coins",
-  "owned": "You have {0} lab skips",
-  "done": "Done",
+  "qty": "Qty",
   "spent": "Spent",
   "balance": "Balance",
+  "done": "Done",
   "skipName": "Lab Skip",
   "skipTag": "Instant finish",
-  "skipDesc": "Instantly finish one running upgrade. +1 permanent lab skip.",
-  "skipHint": "The price doubles after every skip purchase.",
-  "skip5Name": "Lab Skip ×5",
-  "skip5Desc": "Five lab skips for the price of four.",
+  "skipDesc": "Instantly finish one running upgrade. Buy any quantity from 1 to {0} — each skip doubles the price of the next one.",
+  "skipHint": "Each skip doubles the next price.",
+  "skipOwnedLine": "You have {0} lab skips ({1} purchased, sellable)",
   "randName": "Random Card",
   "randTag": "From your best pack",
-  "randDesc": "One random card from your best pack, with the same rarity odds as opening it.",
-  "rand5Name": "Random ×5",
-  "rand5Desc": "Five random cards from your best pack — 20% off per card.",
-  "rand10Name": "Random ×10",
-  "rand10Desc": "Ten random cards from your best pack — the best value per card.",
+  "randDesc": "Random cards from your best pack, with the same rarity odds as opening it. Buying more lowers the price per card: 60% / 55% / 50% / 45% / 40% of the shop anchor.",
+  "randBulkDesc": "Bulk discount: 2+ → 55%, 5+ → 50%, 10+ → 45%, 50+ → 40% per card.",
   "bestLine": "Random cards roll from your best pack: Pack {0} — {1} · {2}-card pool.",
+  "anchorLine": "Shop price anchor: 🪙 {0} — the highest of 5 minutes of your income, 2% of the coins you hold right now, or your best pack's price.",
   "pullTitle": "Shop pull",
   "pullSub": "{0} random card(s) from {1} added to your collection.",
+  "bestShown": "Best pulls",
   "toastSkip": "Lab skips +{0} · you now have {1}",
   "toastRand": "Shop pull: +{0} card(s) from {1}",
+  "sellTitle": "Sell back",
+  "sellHint": "Everything sold back to the shop pays 1/10 of the price you paid. Equipped cards and cards mid-upgrade are protected.",
+  "sellSkipName": "Lab skips",
+  "sellSkipHave": "Purchased skips: {0} · sell-back value: 🪙 {1}",
+  "sellSkipNone": "No purchased skips to sell — the 5 starter skips were a gift.",
+  "sellN": "Sell {0}",
+  "sellCardsName": "Shop cards",
+  "sellCardsHave": "Cards you can sell: {0} · sell-back value: 🪙 {1}",
+  "sellCardsNone": "No shop-bought cards to sell right now.",
+  "sellCardsBtn": "Sell all",
+  "toastSkipSell": "Sold {0} lab skip(s) for 🪙 {1}",
+  "toastCardsSell": "Sold {0} card(s) for 🪙 {1}",
   "howTitle": "Shop notes",
-  "howBody": "Lab skip prices double after every skip purchase and scale with your best pack. Random cards always roll from the highest pack you own a card from, so you can never pull from a pack you have not reached."
+  "howBody": "Prices change with your wallet at the moment: the anchor is the highest of your best pack's price, 5 minutes of your income and 2% of the coins you hold. Lab skips double in price with every skip bought; random cards always come from the highest pack you own a card from. The 5 free starter skips cannot be sold; anything you buy can be sold back for 1/10 of what you paid."
  },
  "zh": {
   "tab": "商店",
   "title": "特别商店",
-  "sub": "用金币购买额外好物：实验室跳过券、随机卡牌和多卡优惠包。",
+  "sub": "用金币购买额外好物：实验室跳过券和随机卡牌。可以批量购买，任何买到的东西都能按原价的 1/10 卖回商店。",
   "buy": "购买",
+  "buyN": "购买 {0}",
   "need": "还差 {0} 金币",
-  "owned": "拥有 {0} 张跳过券",
-  "done": "完成",
+  "qty": "数量",
   "spent": "花费",
   "balance": "余额",
+  "done": "完成",
   "skipName": "实验室跳过券",
   "skipTag": "立即完成",
-  "skipDesc": "立即完成一个进行中的升级，永久获得 1 次跳过。",
-  "skipHint": "每次购买跳过券后，下一次价格翻倍。",
-  "skip5Name": "实验室跳过券 ×5",
-  "skip5Desc": "5 张跳过券，只需 4 张的价格。",
+  "skipDesc": "立即完成一个进行中的升级。可一次购买 1 到 {0} 张——每买一张跳过券，下一张的价格翻倍。",
+  "skipHint": "每买一张，下一张价格翻倍。",
+  "skipOwnedLine": "你拥有 {0} 张跳过券（其中 {1} 张是购买的，可以卖回）",
   "randName": "随机卡牌",
   "randTag": "来自最好的卡包",
-  "randDesc": "从你最好的卡包中随机抽 1 张卡，稀有度概率与开包相同。",
-  "rand5Name": "随机卡牌 ×5",
-  "rand5Desc": "从你最好的卡包中随机抽 5 张卡，单张便宜 20%。",
-  "rand10Name": "随机卡牌 ×10",
-  "rand10Desc": "从你最好的卡包中随机抽 10 张卡，单张最划算。",
+  "randDesc": "从你最好的卡包中随机抽卡，稀有度概率与开包相同。买得越多单张越便宜：商店基准价的 60% / 55% / 50% / 45% / 40%。",
+  "randBulkDesc": "批量优惠：2 张起 55%，5 张起 50%，10 张起 45%，50 张起 40%。",
   "bestLine": "随机卡牌来自你已拥有的最好卡包：第 {0} 包 — {1} · {2} 张卡池。",
+  "anchorLine": "商店价格基准：🪙 {0} —— 取以下三者最高：5 分钟的收益、你当前金币的 2%、最好卡包的价格。",
   "pullTitle": "商店抽卡",
   "pullSub": "来自 {1} 的 {0} 张随机卡牌已加入收藏。",
+  "bestShown": "最佳抽卡",
   "toastSkip": "跳过券 +{0} · 现在共有 {1} 张",
   "toastRand": "商店抽卡：+{0} 张（{1}）",
+  "sellTitle": "卖回商店",
+  "sellHint": "卖回商店的东西一律按购买价的 1/10 计算。已装备和正在升级的卡牌受到保护。",
+  "sellSkipName": "实验室跳过券",
+  "sellSkipHave": "已购买的跳过券：{0} 张 · 可卖回 🪙 {1}",
+  "sellSkipNone": "没有可出售的已购跳过券——最初的 5 张是赠送的。",
+  "sellN": "出售 {0} 张",
+  "sellCardsName": "商店卡牌",
+  "sellCardsHave": "可出售的卡牌：{0} 张 · 可卖回 🪙 {1}",
+  "sellCardsNone": "现在没有可出售的商店卡牌。",
+  "sellCardsBtn": "全部出售",
+  "toastSkipSell": "已出售 {0} 张跳过券，获得 🪙 {1}",
+  "toastCardsSell": "已出售 {0} 张卡牌，获得 🪙 {1}",
   "howTitle": "商店说明",
-  "howBody": "跳过券价格随你最好的卡包提升，且每次购买后翻倍。随机卡牌始终来自你已拥有卡牌的最高级卡包，不会抽到你尚未拥有的卡包。"
+  "howBody": "价格会随你当前的钱包变化：基准价取最好卡包价格、5 分钟收益、当前金币的 2% 三者中的最高值。实验室跳过券每买一张，下一张价格翻倍；随机卡牌始终来自你已拥有卡牌的最高级卡包。赠送的初始 5 张跳过券不能出售；任何购买的东西都能按购买价的 1/10 卖回。"
  },
  "es": {
   "tab": "Tienda",
   "title": "Tienda especial",
-  "sub": "Gasta tus monedas en extras: saltos de laboratorio, cartas aleatorias y lotes.",
+  "sub": "Gasta tus monedas en extras: saltos de laboratorio y cartas aleatorias. Compra en lote y vende cualquier cosa por 1/10 de lo que pagaste.",
   "buy": "Comprar",
+  "buyN": "Comprar {0}",
   "need": "Faltan {0} monedas",
-  "owned": "Tienes {0} saltos de laboratorio",
-  "done": "Listo",
+  "qty": "Cant.",
   "spent": "Gastado",
   "balance": "Saldo",
+  "done": "Listo",
   "skipName": "Salto de laboratorio",
   "skipTag": "Fin instantáneo",
-  "skipDesc": "Termina al instante una mejora en curso. +1 salto permanente.",
-  "skipHint": "El precio se duplica tras cada compra de saltos.",
-  "skip5Name": "Salto de laboratorio ×5",
-  "skip5Desc": "Cinco saltos por el precio de cuatro.",
+  "skipDesc": "Termina al instante una mejora en curso. Elige de 1 a {0}: cada salto duplica el precio del siguiente.",
+  "skipHint": "Cada salto duplica el precio del siguiente.",
+  "skipOwnedLine": "Tienes {0} saltos ({1} comprados, se pueden vender)",
   "randName": "Carta aleatoria",
   "randTag": "De tu mejor sobre",
-  "randDesc": "Una carta aleatoria de tu mejor sobre, con las mismas probabilidades de rareza que abrirlo.",
-  "rand5Name": "Aleatoria ×5",
-  "rand5Desc": "Cinco cartas aleatorias de tu mejor sobre, un 20% menos por carta.",
-  "rand10Name": "Aleatoria ×10",
-  "rand10Desc": "Diez cartas aleatorias de tu mejor sobre: mejor precio por carta.",
+  "randDesc": "Cartas aleatorias de tu mejor sobre, con las mismas probabilidades de rareza que abrirlo. Cuantas más compres, más barata sale cada una: 60% / 55% / 50% / 45% / 40% de la base de la tienda.",
+  "randBulkDesc": "Descuento por lote: 2+ → 55%, 5+ → 50%, 10+ → 45%, 50+ → 40% por carta.",
   "bestLine": "Las cartas aleatorias salen de tu mejor sobre: Sobre {0} — {1} · fondo de {2} cartas.",
+  "anchorLine": "Base de precios de la tienda: 🪙 {0} — la mayor de: 5 minutos de ingresos, el 2% de tus monedas actuales o el precio de tu mejor sobre.",
   "pullTitle": "Tirada de tienda",
   "pullSub": "{0} carta(s) aleatoria(s) de {1} añadidas a tu colección.",
+  "bestShown": "Mejores tiradas",
   "toastSkip": "Saltos +{0} · ahora tienes {1}",
   "toastRand": "Tirada: +{0} carta(s) de {1}",
+  "sellTitle": "Vender de vuelta",
+  "sellHint": "Todo lo que vendas a la tienda vale 1/10 de lo que pagaste. Las cartas equipadas y las que están en mejora están protegidas.",
+  "sellSkipName": "Saltos de laboratorio",
+  "sellSkipHave": "Saltos comprados: {0} · valor de venta: 🪙 {1}",
+  "sellSkipNone": "No hay saltos comprados para vender: los 5 iniciales fueron un regalo.",
+  "sellN": "Vender {0}",
+  "sellCardsName": "Cartas de tienda",
+  "sellCardsHave": "Cartas que puedes vender: {0} · valor de venta: 🪙 {1}",
+  "sellCardsNone": "No hay cartas de la tienda para vender ahora.",
+  "sellCardsBtn": "Vender todo",
+  "toastSkipSell": "Vendidos {0} salto(s) por 🪙 {1}",
+  "toastCardsSell": "Vendidas {0} carta(s) por 🪙 {1}",
   "howTitle": "Notas de la tienda",
-  "howBody": "El precio de los saltos se duplica con cada compra y sube con tu mejor sobre. Las cartas aleatorias siempre salen del sobre más alto del que tengas alguna carta."
+  "howBody": "Los precios cambian con tu cartera en cada momento: la base es el mayor entre el precio de tu mejor sobre, 5 minutos de tus ingresos y el 2% de tus monedas. Los saltos duplican su precio con cada compra; las cartas aleatorias siempre salen del sobre más alto del que tengas alguna carta. Los 5 saltos de regalo no se venden; todo lo comprado se vende por 1/10 de lo pagado."
  },
  "it": {
   "tab": "Negozio",
   "title": "Negozio speciale",
-  "sub": "Spendi le monete in extra: salti di laboratorio, carte casuali e pacchetti.",
+  "sub": "Spendi le monete in extra: salti di laboratorio e carte casuali. Compra in blocco e rivendi qualsiasi cosa a 1/10 del prezzo pagato.",
   "buy": "Compra",
+  "buyN": "Compra {0}",
   "need": "Mancano {0} monete",
-  "owned": "Hai {0} salti di laboratorio",
-  "done": "Fatto",
+  "qty": "Qtà",
   "spent": "Speso",
   "balance": "Saldo",
+  "done": "Fatto",
   "skipName": "Salto di laboratorio",
   "skipTag": "Fine istantanea",
-  "skipDesc": "Completa subito un potenziamento in corso. +1 salto permanente.",
-  "skipHint": "Il prezzo raddoppia dopo ogni acquisto di salti.",
-  "skip5Name": "Salto di laboratorio ×5",
-  "skip5Desc": "Cinque salti al prezzo di quattro.",
+  "skipDesc": "Completa subito un potenziamento in corso. Scegli da 1 a {0}: ogni salto raddoppia il prezzo del successivo.",
+  "skipHint": "Ogni salto raddoppia il prezzo del successivo.",
+  "skipOwnedLine": "Hai {0} salti ({1} acquistati, rivendibili)",
   "randName": "Carta casuale",
   "randTag": "Dal tuo pacchetto migliore",
-  "randDesc": "Una carta casuale dal tuo pacchetto migliore, con le stesse probabilità di rarità.",
-  "rand5Name": "Casuali ×5",
-  "rand5Desc": "Cinque carte casuali dal tuo pacchetto migliore, 20% in meno a carta.",
-  "rand10Name": "Casuali ×10",
-  "rand10Desc": "Dieci carte casuali dal tuo pacchetto migliore: miglior valore per carta.",
+  "randDesc": "Carte casuali dal tuo pacchetto migliore, con le stesse probabilità di rarità. Più ne compri, meno costa ognuna: 60% / 55% / 50% / 45% / 40% della base del negozio.",
+  "randBulkDesc": "Sconto quantità: 2+ → 55%, 5+ → 50%, 10+ → 45%, 50+ → 40% a carta.",
   "bestLine": "Le carte casuali escono dal tuo pacchetto migliore: Pacchetto {0} — {1} · pool di {2} carte.",
+  "anchorLine": "Base prezzi del negozio: 🪙 {0} — il maggiore tra 5 minuti di reddito, il 2% delle tue monete attuali e il prezzo del pacchetto migliore.",
   "pullTitle": "Estrazione negozio",
   "pullSub": "{0} carta/e casuale/i da {1} aggiunte alla collezione.",
+  "bestShown": "Estrazioni migliori",
   "toastSkip": "Salti +{0} · ora ne hai {1}",
   "toastRand": "Estrazione: +{0} carta/e da {1}",
+  "sellTitle": "Rivendi",
+  "sellHint": "Tutto ciò che rivendi al negozio vale 1/10 di quanto hai pagato. Carte equipaggiate e in potenziamento sono protette.",
+  "sellSkipName": "Salti di laboratorio",
+  "sellSkipHave": "Salti acquistati: {0} · valore di rivendita: 🪙 {1}",
+  "sellSkipNone": "Nessun salto acquistato da rivendere: i 5 iniziali sono un regalo.",
+  "sellN": "Rivendi {0}",
+  "sellCardsName": "Carte del negozio",
+  "sellCardsHave": "Carte che puoi rivendere: {0} · valore: 🪙 {1}",
+  "sellCardsNone": "Nessuna carta del negozio da rivendere al momento.",
+  "sellCardsBtn": "Rivendi tutto",
+  "toastSkipSell": "Rivenduti {0} salto/i per 🪙 {1}",
+  "toastCardsSell": "Rivendute {0} carta/e per 🪙 {1}",
   "howTitle": "Note del negozio",
-  "howBody": "Il prezzo dei salti raddoppia a ogni acquisto e cresce col tuo pacchetto migliore. Le carte casuali escono sempre dal pacchetto più alto di cui possiedi una carta."
+  "howBody": "I prezzi cambiano con il tuo portafoglio attuale: la base è il maggiore tra prezzo del pacchetto migliore, 5 minuti di reddito e il 2% delle monete che possiedi. I salti raddoppiano a ogni acquisto; le carte casuali escono sempre dal pacchetto più alto di cui possiedi una carta. I 5 salti in regalo non si rivendono; tutto ciò che compri si rivende a 1/10 del pagato."
  },
  "fr": {
   "tab": "Boutique",
   "title": "Boutique spéciale",
-  "sub": "Dépense tes pièces en bonus : sauts de labo, cartes aléatoires et lots.",
+  "sub": "Dépense tes pièces en bonus : sauts de labo et cartes aléatoires. Achète en lot et revends tout à 1/10 du prix payé.",
   "buy": "Acheter",
+  "buyN": "Acheter {0}",
   "need": "Il manque {0} pièces",
-  "owned": "Tu as {0} sauts de labo",
-  "done": "Terminé",
+  "qty": "Qté",
   "spent": "Dépensé",
   "balance": "Solde",
+  "done": "Terminé",
   "skipName": "Saut de labo",
   "skipTag": "Fin instantanée",
-  "skipDesc": "Termine instantanément une amélioration en cours. +1 saut permanent.",
-  "skipHint": "Le prix double après chaque achat de saut.",
-  "skip5Name": "Saut de labo ×5",
-  "skip5Desc": "Cinq sauts pour le prix de quatre.",
+  "skipDesc": "Termine instantanément une amélioration en cours. Choisis de 1 à {0} : chaque saut double le prix du suivant.",
+  "skipHint": "Chaque saut double le prix du suivant.",
+  "skipOwnedLine": "Tu as {0} sauts ({1} achetés, revendables)",
   "randName": "Carte aléatoire",
   "randTag": "De ton meilleur pack",
-  "randDesc": "Une carte aléatoire de ton meilleur pack, avec les mêmes chances de rareté qu'en l'ouvrant.",
-  "rand5Name": "Aléatoires ×5",
-  "rand5Desc": "Cinq cartes aléatoires de ton meilleur pack, 20 % de moins par carte.",
-  "rand10Name": "Aléatoires ×10",
-  "rand10Desc": "Dix cartes aléatoires de ton meilleur pack : meilleur prix par carte.",
+  "randDesc": "Des cartes aléatoires de ton meilleur pack, avec les mêmes chances de rareté qu'en l'ouvrant. Plus tu en achètes, moins chacune coûte : 60 % / 55 % / 50 % / 45 % / 40 % de la base boutique.",
+  "randBulkDesc": "Remise quantité : 2+ → 55 %, 5+ → 50 %, 10+ → 45 %, 50+ → 40 % par carte.",
   "bestLine": "Les cartes aléatoires viennent de ton meilleur pack : Pack {0} — {1} · réserve de {2} cartes.",
+  "anchorLine": "Base des prix boutique : 🪙 {0} — le plus élevé entre 5 minutes de revenus, 2 % de tes pièces actuelles et le prix de ton meilleur pack.",
   "pullTitle": "Tirage boutique",
   "pullSub": "{0} carte(s) aléatoire(s) de {1} ajoutée(s) à ta collection.",
+  "bestShown": "Meilleurs tirages",
   "toastSkip": "Sauts +{0} · tu en as maintenant {1}",
   "toastRand": "Tirage : +{0} carte(s) de {1}",
+  "sellTitle": "Revente",
+  "sellHint": "Tout ce que tu revends à la boutique rapporte 1/10 du prix payé. Les cartes équipées et en amélioration sont protégées.",
+  "sellSkipName": "Sauts de labo",
+  "sellSkipHave": "Sauts achetés : {0} · valeur de revente : 🪙 {1}",
+  "sellSkipNone": "Aucun saut acheté à revendre — les 5 de départ sont offerts.",
+  "sellN": "Revendre {0}",
+  "sellCardsName": "Cartes boutique",
+  "sellCardsHave": "Cartes à revendre : {0} · valeur : 🪙 {1}",
+  "sellCardsNone": "Aucune carte de la boutique à revendre pour l'instant.",
+  "sellCardsBtn": "Tout revendre",
+  "toastSkipSell": "{0} saut(s) revendu(s) pour 🪙 {1}",
+  "toastCardsSell": "{0} carte(s) revendue(s) pour 🪙 {1}",
   "howTitle": "Notes boutique",
-  "howBody": "Le prix des sauts double à chaque achat et suit ton meilleur pack. Les cartes aléatoires viennent toujours du pack le plus élevé dont tu possèdes une carte."
+  "howBody": "Les prix suivent ton portefeuille du moment : la base est le maximum entre le prix de ton meilleur pack, 5 minutes de revenus et 2 % de tes pièces. Les sauts doublent à chaque achat ; les cartes aléatoires viennent toujours du pack le plus élevé dont tu possèdes une carte. Les 5 sauts offerts ne se revendent pas ; tout achat se revend à 1/10 du prix payé."
  },
  "ja": {
   "tab": "ショップ",
   "title": "特別ショップ",
-  "sub": "コインで追加アイテムを購入：ラボスキップ、ランダムカード、まとめ買い。",
+  "sub": "コインで追加アイテムを購入：ラボスキップとランダムカード。まとめ買いも、買った物を支払額の1/10で売り戻すこともできます。",
   "buy": "購入",
+  "buyN": "{0}個購入",
   "need": "あと {0} コイン",
-  "owned": "ラボスキップ所持：{0}",
-  "done": "完了",
+  "qty": "数量",
   "spent": "消費",
   "balance": "残高",
+  "done": "完了",
   "skipName": "ラボスキップ",
   "skipTag": "即時完了",
-  "skipDesc": "進行中のアップグレードを即完了。永続スキップ +1。",
-  "skipHint": "スキップを購入するたびに次の価格が倍になります。",
-  "skip5Name": "ラボスキップ ×5",
-  "skip5Desc": "5回分のスキップを4回分の価格で。",
+  "skipDesc": "進行中のアップグレードを即完了。1〜{0}個までまとめて購入可能。スキップを1つ買うたびに次の価格が倍になります。",
+  "skipHint": "スキップを買うたびに次の価格が倍になります。",
+  "skipOwnedLine": "所持スキップ：{0}（購入分 {1}・売却可能）",
   "randName": "ランダムカード",
   "randTag": "最高パックから",
-  "randDesc": "最高パックからランダムに1枚。レア度の確率は開封時と同じ。",
-  "rand5Name": "ランダム ×5",
-  "rand5Desc": "最高パックからランダムに5枚。1枚あたり20%オフ。",
-  "rand10Name": "ランダム ×10",
-  "rand10Desc": "最高パックからランダムに10枚。1枚あたり最もお得。",
+  "randDesc": "最高パックからランダムにカードを入手。レア度の確率は開封時と同じ。まとめ買いで1枚あたりの価格が下がります：ショップ基準額の 60% / 55% / 50% / 45% / 40%。",
+  "randBulkDesc": "まとめ買い割引：2枚以上 55%、5枚以上 50%、10枚以上 45%、50枚以上 40%。",
   "bestLine": "ランダムカードの対象：最高パック 第{0}パック — {1} · {2}枚プール。",
+  "anchorLine": "ショップ基準額：🪙 {0} —「5分間の収入」「現在のコインの2%」「最高パックの価格」のうち最も高い額。",
   "pullTitle": "ショップ抽選",
   "pullSub": "{1} から {0} 枚をコレクションに追加しました。",
+  "bestShown": "ベストな引き",
   "toastSkip": "スキップ +{0} · 合計 {1}",
   "toastRand": "ショップ抽選：+{0} 枚（{1}）",
+  "sellTitle": "売り戻し",
+  "sellHint": "ショップに売り戻すと、支払った価格の1/10が返ります。装備中・アップグレード中のカードは対象外です。",
+  "sellSkipName": "ラボスキップ",
+  "sellSkipHave": "購入済みスキップ：{0} · 売却額：🪙 {1}",
+  "sellSkipNone": "売却できる購入済みスキップはありません（最初の5個はプレゼント）。",
+  "sellN": "{0}個売却",
+  "sellCardsName": "ショップのカード",
+  "sellCardsHave": "売却できるカード：{0} · 売却額：🪙 {1}",
+  "sellCardsNone": "今売却できるショップのカードはありません。",
+  "sellCardsBtn": "すべて売却",
+  "toastSkipSell": "スキップ {0} 個を 🪙 {1} で売却しました",
+  "toastCardsSell": "カード {0} 枚を 🪙 {1} で売却しました",
   "howTitle": "ショップの注意",
-  "howBody": "スキップ価格は購入ごとに倍になり、最高パックに応じて上がります。ランダムカードはカードを所持している最も高いパックから抽選されます。"
+  "howBody": "価格は今の財布に合わせて変動します：基準額は「最高パックの価格」「5分間の収入」「所持コインの2%」の最大値です。スキップは購入ごとに次の価格が倍に。ランダムカードはカードを所持している最も高いパックから出ます。プレゼントの5個は売却不可、購入した物は支払額の1/10で売り戻せます。"
  },
  "de": {
   "tab": "Shop",
   "title": "Spezial-Shop",
-  "sub": "Gib deine Münzen für Extras aus: Labor-Skips, Zufallskarten und Pakete.",
+  "sub": "Gib deine Münzen für Extras aus: Labor-Skips und Zufallskarten. Kaufe in Mengen und verkaufe alles für 1/10 des Kaufpreises zurück.",
   "buy": "Kaufen",
+  "buyN": "{0} kaufen",
   "need": "Es fehlen {0} Münzen",
-  "owned": "Du hast {0} Labor-Skips",
-  "done": "Fertig",
+  "qty": "Menge",
   "spent": "Ausgegeben",
   "balance": "Guthaben",
+  "done": "Fertig",
   "skipName": "Labor-Skip",
   "skipTag": "Sofort fertig",
-  "skipDesc": "Beendet ein laufendes Upgrade sofort. +1 dauerhafter Skip.",
-  "skipHint": "Der Preis verdoppelt sich nach jedem Skip-Kauf.",
-  "skip5Name": "Labor-Skip ×5",
-  "skip5Desc": "Fünf Skips zum Preis von vier.",
+  "skipDesc": "Beendet ein laufendes Upgrade sofort. Wähle 1 bis {0} — jeder Skip verdoppelt den Preis des nächsten.",
+  "skipHint": "Jeder Skip verdoppelt den Preis des nächsten.",
+  "skipOwnedLine": "Du hast {0} Skips ({1} gekauft, verkaufbar)",
   "randName": "Zufallskarte",
   "randTag": "Aus deinem besten Paket",
-  "randDesc": "Eine Zufallskarte aus deinem besten Paket, mit denselben Seltenheits-Chancen.",
-  "rand5Name": "Zufall ×5",
-  "rand5Desc": "Fünf Zufallskarten aus deinem besten Paket — 20% günstiger pro Karte.",
-  "rand10Name": "Zufall ×10",
-  "rand10Desc": "Zehn Zufallskarten aus deinem besten Paket — bester Preis pro Karte.",
+  "randDesc": "Zufallskarten aus deinem besten Paket, mit denselben Seltenheits-Chancen. Mehr kaufen = günstiger pro Karte: 60% / 55% / 50% / 45% / 40% der Shop-Basis.",
+  "randBulkDesc": "Mengenrabatt: 2+ → 55%, 5+ → 50%, 10+ → 45%, 50+ → 40% pro Karte.",
   "bestLine": "Zufallskarten kommen aus deinem besten Paket: Paket {0} — {1} · {2}-Karten-Pool.",
+  "anchorLine": "Shop-Preisbasis: 🪙 {0} — der höchste Wert aus 5 Minuten Einkommen, 2% deiner aktuellen Münzen und dem Preis deines besten Pakets.",
   "pullTitle": "Shop-Ziehung",
   "pullSub": "{0} Zufallskarte(n) aus {1} zur Sammlung hinzugefügt.",
+  "bestShown": "Beste Ziehungen",
   "toastSkip": "Skips +{0} · du hast jetzt {1}",
   "toastRand": "Shop-Ziehung: +{0} Karte(n) aus {1}",
+  "sellTitle": "Zurückverkaufen",
+  "sellHint": "Alles, was du an den Shop zurückverkaufst, bringt 1/10 des Kaufpreises. Ausgerüstete Karten und Karten im Upgrade sind geschützt.",
+  "sellSkipName": "Labor-Skips",
+  "sellSkipHave": "Gekaufte Skips: {0} · Verkaufswert: 🪙 {1}",
+  "sellSkipNone": "Keine gekauften Skips zum Verkaufen — die 5 Start-Skips sind ein Geschenk.",
+  "sellN": "{0} verkaufen",
+  "sellCardsName": "Shop-Karten",
+  "sellCardsHave": "Verkaufbare Karten: {0} · Verkaufswert: 🪙 {1}",
+  "sellCardsNone": "Derzeit keine Shop-Karten zum Verkaufen.",
+  "sellCardsBtn": "Alle verkaufen",
+  "toastSkipSell": "{0} Skip(s) für 🪙 {1} verkauft",
+  "toastCardsSell": "{0} Karte(n) für 🪙 {1} verkauft",
   "howTitle": "Shop-Hinweise",
-  "howBody": "Skip-Preise verdoppeln sich bei jedem Kauf und richten sich nach deinem besten Paket. Zufallskarten kommen immer aus dem höchsten Paket, aus dem du eine Karte besitzt."
+  "howBody": "Die Preise richten sich nach deinem aktuellen Geldbeutel: Die Basis ist das Maximum aus dem Preis deines besten Pakets, 5 Minuten deines Einkommens und 2% deiner Münzen. Skips verdoppeln sich mit jedem Kauf; Zufallskarten kommen immer aus dem höchsten Paket, aus dem du eine Karte besitzt. Die 5 Geschenk-Skips sind nicht verkaufbar; alles Gekaufte wird für 1/10 des Kaufpreises zurückgekauft."
  },
  "pt": {
   "tab": "Loja",
   "title": "Loja especial",
-  "sub": "Gaste suas moedas em extras: pulos de laboratório, cartas aleatórias e pacotes.",
+  "sub": "Gaste suas moedas em extras: pulos de laboratório e cartas aleatórias. Compre em lote e venda tudo de volta por 1/10 do que pagou.",
   "buy": "Comprar",
+  "buyN": "Comprar {0}",
   "need": "Faltam {0} moedas",
-  "owned": "Você tem {0} pulos de laboratório",
-  "done": "Pronto",
+  "qty": "Qtd.",
   "spent": "Gasto",
   "balance": "Saldo",
+  "done": "Pronto",
   "skipName": "Pulo de laboratório",
   "skipTag": "Fim instantâneo",
-  "skipDesc": "Conclui na hora uma melhoria em andamento. +1 pulo permanente.",
-  "skipHint": "O preço dobra após cada compra de pulos.",
-  "skip5Name": "Pulo de laboratório ×5",
-  "skip5Desc": "Cinco pulos pelo preço de quatro.",
+  "skipDesc": "Conclui na hora uma melhoria em andamento. Escolha de 1 a {0} — cada pulo dobra o preço do próximo.",
+  "skipHint": "Cada pulo dobra o preço do próximo.",
+  "skipOwnedLine": "Você tem {0} pulos ({1} comprados, vendáveis)",
   "randName": "Carta aleatória",
   "randTag": "Do seu melhor pacote",
-  "randDesc": "Uma carta aleatória do seu melhor pacote, com as mesmas chances de raridade.",
-  "rand5Name": "Aleatórias ×5",
-  "rand5Desc": "Cinco cartas aleatórias do seu melhor pacote — 20% mais baratas por carta.",
-  "rand10Name": "Aleatórias ×10",
-  "rand10Desc": "Dez cartas aleatórias do seu melhor pacote — melhor valor por carta.",
+  "randDesc": "Cartas aleatórias do seu melhor pacote, com as mesmas chances de raridade. Quanto mais compra, menor o preço por carta: 60% / 55% / 50% / 45% / 40% da base da loja.",
+  "randBulkDesc": "Desconto por quantidade: 2+ → 55%, 5+ → 50%, 10+ → 45%, 50+ → 40% por carta.",
   "bestLine": "As cartas aleatórias vêm do seu melhor pacote: Pacote {0} — {1} · pool de {2} cartas.",
+  "anchorLine": "Base de preços da loja: 🪙 {0} — o maior entre 5 minutos de renda, 2% das suas moedas atuais e o preço do seu melhor pacote.",
   "pullTitle": "Sorteio da loja",
   "pullSub": "{0} carta(s) aleatória(s) de {1} adicionada(s) à coleção.",
+  "bestShown": "Melhores sorteios",
   "toastSkip": "Pulos +{0} · agora você tem {1}",
   "toastRand": "Sorteio: +{0} carta(s) de {1}",
+  "sellTitle": "Vender de volta",
+  "sellHint": "Tudo o que você vende à loja rende 1/10 do que pagou. Cartas equipadas e em melhoria são protegidas.",
+  "sellSkipName": "Pulos de laboratório",
+  "sellSkipHave": "Pulos comprados: {0} · valor de venda: 🪙 {1}",
+  "sellSkipNone": "Nenhum pulo comprado para vender — os 5 iniciais foram um presente.",
+  "sellN": "Vender {0}",
+  "sellCardsName": "Cartas da loja",
+  "sellCardsHave": "Cartas que você pode vender: {0} · valor: 🪙 {1}",
+  "sellCardsNone": "Nenhuma carta da loja para vender agora.",
+  "sellCardsBtn": "Vender tudo",
+  "toastSkipSell": "Vendidos {0} pulo(s) por 🪙 {1}",
+  "toastCardsSell": "Vendidas {0} carta(s) por 🪙 {1}",
   "howTitle": "Notas da loja",
-  "howBody": "O preço dos pulos dobra a cada compra e acompanha seu melhor pacote. Cartas aleatórias sempre vêm do pacote mais alto do qual você tem alguma carta."
+  "howBody": "Os preços mudam com a sua carteira no momento: a base é o maior entre o preço do seu melhor pacote, 5 minutos de renda e 2% das moedas que você tem. Pulos dobram de preço a cada compra; cartas aleatórias sempre vêm do pacote mais alto do qual você tem uma carta. Os 5 pulos de presente não podem ser vendidos; tudo o que você compra pode ser vendido por 1/10 do valor pago."
  },
  "ko": {
   "tab": "상점",
   "title": "특별 상점",
-  "sub": "코인으로 추가 아이템을 구매하세요: 연구소 스킵, 랜덤 카드, 묶음 상품.",
+  "sub": "코인으로 추가 아이템을 구매하세요: 연구소 스킵과 랜덤 카드. 대량 구매도 가능하고, 산 물건은 산 가격의 1/10에 되팔 수 있습니다.",
   "buy": "구매",
+  "buyN": "{0}개 구매",
   "need": "{0} 코인 부족",
-  "owned": "보유 스킵: {0}",
-  "done": "완료",
+  "qty": "수량",
   "spent": "지출",
   "balance": "잔액",
+  "done": "완료",
   "skipName": "연구소 스킵",
   "skipTag": "즉시 완료",
-  "skipDesc": "진행 중인 업그레이드를 즉시 완료합니다. 영구 스킵 +1.",
-  "skipHint": "스킵을 구매할 때마다 다음 가격이 두 배가 됩니다.",
-  "skip5Name": "연구소 스킵 ×5",
-  "skip5Desc": "스킵 5개를 4개 가격으로.",
+  "skipDesc": "진행 중인 업그레이드를 즉시 완료합니다. 1~{0}개까지 한 번에 — 스킵을 살 때마다 다음 가격이 두 배가 됩니다.",
+  "skipHint": "스킵을 살 때마다 다음 가격이 두 배가 됩니다.",
+  "skipOwnedLine": "보유 스킵 {0}개 (구매 {1}개 · 판매 가능)",
   "randName": "랜덤 카드",
   "randTag": "최고 팩에서",
-  "randDesc": "최고 팩에서 무작위 카드 1장. 희귀도 확률은 개봉과 동일합니다.",
-  "rand5Name": "랜덤 ×5",
-  "rand5Desc": "최고 팩에서 무작위 카드 5장 — 장당 20% 할인.",
-  "rand10Name": "랜덤 ×10",
-  "rand10Desc": "최고 팩에서 무작위 카드 10장 — 장당 최고 가치.",
+  "randDesc": "최고 팩에서 무작위 카드를 뽑습니다. 희귀도 확률은 개봉과 같습니다. 많이 살수록 장당 가격이 내려갑니다: 상점 기준가의 60% / 55% / 50% / 45% / 40%.",
+  "randBulkDesc": "대량 할인: 2개 이상 55%, 5개 이상 50%, 10개 이상 45%, 50개 이상 40% (장당).",
   "bestLine": "랜덤 카드 대상: 최고 팩 {0}번 — {1} · {2}장 풀.",
+  "anchorLine": "상점 가격 기준: 🪙 {0} — 5분 수익, 현재 코인의 2%, 최고 팩 가격 중 가장 높은 값.",
   "pullTitle": "상점 뽑기",
   "pullSub": "{1}에서 {0}장을 컬렉션에 추가했습니다.",
+  "bestShown": "최고의 결과",
   "toastSkip": "스킵 +{0} · 현재 {1}개",
   "toastRand": "상점 뽑기: +{0}장 ({1})",
+  "sellTitle": "되팔기",
+  "sellHint": "상점에 되팔면 산 가격의 1/10을 돌려받습니다. 장착 중이거나 업그레이드 중인 카드는 보호됩니다.",
+  "sellSkipName": "연구소 스킵",
+  "sellSkipHave": "구매한 스킵: {0}개 · 판매 가치: 🪙 {1}",
+  "sellSkipNone": "되팔 구매 스킵이 없습니다 — 처음 5개는 선물입니다.",
+  "sellN": "{0}개 판매",
+  "sellCardsName": "상점 카드",
+  "sellCardsHave": "판매 가능한 카드: {0}장 · 판매 가치: 🪙 {1}",
+  "sellCardsNone": "지금 팔 수 있는 상점 카드가 없습니다.",
+  "sellCardsBtn": "모두 판매",
+  "toastSkipSell": "스킵 {0}개를 🪙 {1}에 판매했습니다",
+  "toastCardsSell": "카드 {0}장을 🪙 {1}에 판매했습니다",
   "howTitle": "상점 안내",
-  "howBody": "스킵 가격은 구매할 때마다 두 배가 되며 최고 팩에 따라 달라집니다. 랜덤 카드는 카드를 보유한 가장 높은 팩에서만 나옵니다."
+  "howBody": "가격은 현재 지갑에 따라 달라집니다: 기준가는 최고 팩 가격, 5분 수익, 보유 코인의 2% 중 가장 높은 값입니다. 스킵은 살 때마다 다음 가격이 두 배가 되고, 랜덤 카드는 카드를 보유한 가장 높은 팩에서만 나옵니다. 선물로 받은 5개는 판매할 수 없으며, 구매한 것은 산 가격의 1/10에 되팔 수 있습니다."
  },
  "ru": {
   "tab": "Магазин",
   "title": "Особый магазин",
-  "sub": "Тратьте монеты на бонусы: пропуски лаборатории, случайные карты и наборы.",
+  "sub": "Тратьте монеты на бонусы: пропуски лаборатории и случайные карты. Покупайте оптом и продавайте всё обратно за 1/10 уплаченной цены.",
   "buy": "Купить",
+  "buyN": "Купить {0}",
   "need": "Не хватает {0} монет",
-  "owned": "У вас {0} пропусков",
-  "done": "Готово",
+  "qty": "Кол-во",
   "spent": "Потрачено",
   "balance": "Баланс",
+  "done": "Готово",
   "skipName": "Пропуск лаборатории",
   "skipTag": "Мгновенно",
-  "skipDesc": "Мгновенно завершает текущую прокачку. +1 постоянный пропуск.",
-  "skipHint": "Цена удваивается после каждой покупки пропусков.",
-  "skip5Name": "Пропуск лаборатории ×5",
-  "skip5Desc": "Пять пропусков по цене четырёх.",
+  "skipDesc": "Мгновенно завершает текущую прокачку. Выберите от 1 до {0} — каждый пропуск удваивает цену следующего.",
+  "skipHint": "Каждый пропуск удваивает цену следующего.",
+  "skipOwnedLine": "У вас {0} пропусков ({1} куплено, можно продать)",
   "randName": "Случайная карта",
   "randTag": "Из лучшего пака",
-  "randDesc": "Одна случайная карта из лучшего пака с теми же шансами редкости.",
-  "rand5Name": "Случайные ×5",
-  "rand5Desc": "Пять случайных карт из лучшего пака — на 20% выгоднее за карту.",
-  "rand10Name": "Случайные ×10",
-  "rand10Desc": "Десять случайных карт из лучшего пака — выгоднее всего за карту.",
+  "randDesc": "Случайные карты из лучшего пака с теми же шансами редкости. Чем больше покупаете, тем дешевле каждая: 60% / 55% / 50% / 45% / 40% от базовой цены магазина.",
+  "randBulkDesc": "Оптовая скидка: 2+ → 55%, 5+ → 50%, 10+ → 45%, 50+ → 40% за карту.",
   "bestLine": "Случайные карты берутся из лучшего пака: Пак {0} — {1} · пул из {2} карт.",
+  "anchorLine": "База цен магазина: 🪙 {0} — наибольшее из 5 минут дохода, 2% ваших текущих монет и цены лучшего пака.",
   "pullTitle": "Розыгрыш магазина",
   "pullSub": "{0} случайных карт(ы) из {1} добавлены в коллекцию.",
+  "bestShown": "Лучшие выпадения",
   "toastSkip": "Пропуски +{0} · теперь у вас {1}",
   "toastRand": "Розыгрыш: +{0} карт(ы) из {1}",
+  "sellTitle": "Продать обратно",
+  "sellHint": "Всё, что вы продаёте магазину, приносит 1/10 уплаченной цены. Экипированные карты и карты в прокачке защищены.",
+  "sellSkipName": "Пропуски лаборатории",
+  "sellSkipHave": "Купленные пропуски: {0} · цена продажи: 🪙 {1}",
+  "sellSkipNone": "Купленных пропусков для продажи нет — 5 стартовых были подарком.",
+  "sellN": "Продать {0}",
+  "sellCardsName": "Карты из магазина",
+  "sellCardsHave": "Можно продать карт: {0} · стоимость продажи: 🪙 {1}",
+  "sellCardsNone": "Сейчас нет карт из магазина для продажи.",
+  "sellCardsBtn": "Продать все",
+  "toastSkipSell": "Продано пропусков: {0} за 🪙 {1}",
+  "toastCardsSell": "Продано карт: {0} за 🪙 {1}",
   "howTitle": "Примечания",
-  "howBody": "Цена пропусков удваивается после каждой покупки и зависит от лучшего пака. Случайные карты всегда берутся из самого высокого пака, из которого у вас есть карта."
+  "howBody": "Цены зависят от вашего текущего кошелька: база — максимум из цены лучшего пака, 5 минут дохода и 2% имеющихся монет. Пропуска удваивают цену с каждой покупкой; случайные карты всегда берутся из самого высокого пака, из которого у вас есть карта. 5 подарочных пропусков продать нельзя; всё купленное продаётся за 1/10 уплаченной цены."
  }
 };
 function shopT(k){ const d = SHOP_T[s.lang] || SHOP_T.en; return d[k] !== undefined ? d[k] : SHOP_T.en[k]; }
@@ -3368,78 +3518,233 @@ function bestPackIdx(){
   return m;
 }
 function bestPack(){ return PACKS[Math.max(0, Math.min(PACKS.length - 1, bestPackIdx()))]; }
+const SKIP_BULK_MAX = 5;
+const RAND_BULK_MAX = 100;
+const SHOP_INCOME_SECS = 300; // 5 minutes of the player's income
+const SHOP_PURSE_DIV = 50n;   // 2% of the coins held right now
 function skipMult(){ return 1n << BigInt(Math.min(s.skipBuys || 0, 30)); }
-function shopPrice(kind){
-  const base = costBI(bestPack().cost);
-  if (kind === 'skip') return base * skipMult();
-  if (kind === 'skip5') return base * 4n * skipMult();
-  if (kind === 'rand1') return (base * 3n + 4n) / 5n;
-  if (kind === 'rand5') return (base * 5n + 1n) / 2n;
-  if (kind === 'rand10') return (base * 9n + 1n) / 2n;
-  return base;
+/* Shop prices follow the wallet: the highest of your best pack's price,
+   5 minutes of your income, and 2% of the coins you hold right now.
+   cpsOverride is only used to preview other income levels. */
+function shopAnchor(cpsOverride){
+  const pack = costBI(bestPack().cost);
+  const inc = cpsOverride === undefined ? incomePerSecond() : (Number(cpsOverride) || 0);
+  const byInc = (Number.isFinite(inc) && inc > 0) ? toBI(Math.min(1e300, Math.ceil(inc * SHOP_INCOME_SECS))) : 0n;
+  const byPurse = s.coins / SHOP_PURSE_DIV;
+  let a = pack;
+  if (byInc > a) a = byInc;
+  if (byPurse > a) a = byPurse;
+  return a;
 }
-const SHOP_ITEMS = [
-  {k:'skip', ico:'⚡', name:'skipName', desc:'skipDesc', tag:'skipTag'},
-  {k:'skip5', ico:'⚡', name:'skip5Name', desc:'skip5Desc', tag:'skipTag'},
-  {k:'rand1', ico:'🎲', name:'randName', desc:'randDesc', tag:'randTag'},
-  {k:'rand5', ico:'🎁', name:'rand5Name', desc:'rand5Desc', tag:'randTag'},
-  {k:'rand10', ico:'💎', name:'rand10Name', desc:'rand10Desc', tag:'randTag'}
-];
-function shopBuy(kind){
-  const price = shopPrice(kind);
+function skipUnitPrice(){ return shopAnchor() * skipMult(); }
+function skipBulkPrice(q){
+  q = Math.max(1, Math.min(SKIP_BULK_MAX, Math.floor(Number(q)) || 1));
+  return skipUnitPrice() * ((1n << BigInt(q)) - 1n);
+}
+function randPct(q){
+  q = Math.max(1, Math.floor(Number(q)) || 1);
+  return q >= 50 ? 40n : q >= 10 ? 45n : q >= 5 ? 50n : q >= 2 ? 55n : 60n;
+}
+function randUnitPrice(q){
+  const v = shopAnchor() * randPct(q) / 100n;
+  return v > 0n ? v : 1n;
+}
+function randBulkPrice(q){
+  q = Math.max(1, Math.min(RAND_BULK_MAX, Math.floor(Number(q)) || 1));
+  return randUnitPrice(q) * BigInt(q);
+}
+const shopQty = { skip: 1, rand: 1, sellSkip: 1 };
+function shopBuySkips(q){
+  q = Math.max(1, Math.min(SKIP_BULK_MAX, Math.floor(Number(q)) || 1));
+  const unit = skipUnitPrice();
+  const price = skipBulkPrice(q);
+  if (s.coins < price){ toast(shopFill('need', [fmtCost(price - s.coins)]), 'bad'); sfx('error'); return; }
+  s.coins -= price;
+  for (let k = 0; k < q; k++) s.skipVault.push((unit * (1n << BigInt(k))).toString());
+  s.skips += q;
+  s.skipBuys = (s.skipBuys || 0) + q;
+  lastPurchase = {cost:price, balance:s.coins};
+  flashCoins(); sfx('claim'); save();
+  shopQty.skip = 1; render();
+  toast(shopFill('toastSkip', [q, s.skips]), 'good');
+}
+function shopBuyRandom(q){
+  q = Math.max(1, Math.min(RAND_BULK_MAX, Math.floor(Number(q)) || 1));
+  const unit = randUnitPrice(q);
+  const price = randBulkPrice(q);
   if (s.coins < price){ toast(shopFill('need', [fmtCost(price - s.coins)]), 'bad'); sfx('error'); return; }
   const bp = bestPack();
-  if (kind === 'skip' || kind === 'skip5'){
-    const add = kind === 'skip' ? 1 : 5;
-    s.coins -= price;
-    s.skips += add;
-    s.skipBuys = (s.skipBuys || 0) + 1;
-    lastPurchase = {cost:price, balance:s.coins};
-    flashCoins(); sfx('claim'); save(); render();
-    toast(shopFill('toastSkip', [add, s.skips]), 'good');
-    return;
-  }
-  const n = kind === 'rand1' ? 1 : kind === 'rand5' ? 5 : 10;
   s.coins -= price;
   lastPurchase = {cost:price, balance:s.coins};
   flashCoins();
-  const pulled = Array.from({length:n}, () => drawCard(bp));
+  const pulled = Array.from({length:q}, () => drawCard(bp));
+  pulled.forEach(c => { c.paid = unit.toString(); });
   s.cards.push(...pulled);
   if (s.smart) smartEquip(pulled);
-  save(); sfx('rare'); render();
-  toast(shopFill('toastRand', [n, packName(bp)]), 'good');
+  save(); sfx('rare');
+  shopQty.rand = 1; render();
+  toast(shopFill('toastRand', [q, packName(bp)]), 'good');
   showShopPull(pulled, bp, price);
 }
 function showShopPull(pulled, bp, price){
+  const counts = [0,0,0,0,0];
+  pulled.forEach(c => counts[c.t]++);
+  const rows = counts.map((v, i) => v ? `<div class="mut-preview"><span style="color:${RCOL[i]}">${RARITY[i]}</span><b>${v.toLocaleString()}</b></div>` : '').join('');
+  const shown = pulled.length <= 10 ? pulled : pulled.slice().sort((a,b) => eff(b) - eff(a)).slice(0, 5);
   openModal(`<button class="x" data-close>✕</button>
     <h3>${shopT('pullTitle')}</h3>
     <p class="sub">${esc(shopFill('pullSub', [pulled.length, packName(bp)]))}</p>
     <div class="mut-preview"><span>${shopT('spent')}</span><b class="gold">− 🪙 ${fmtCost(price)}</b></div>
     <div class="mut-preview"><span>${shopT('balance')}</span><b>🪙 ${fmt(s.coins)}</b></div>
-    <div class="sum-grid" style="margin-top:10px">${pulled.map(c => `<div>${cardHTML(c, {})}</div>`).join('')}</div>
+    ${pulled.length > 10 ? rows + `<p class="hint" style="margin:8px 0 3px">${shopT('bestShown')}</p>` : ''}
+    <div class="sum-grid" style="margin-top:10px">${shown.map(c => `<div>${cardHTML(c, {})}</div>`).join('')}</div>
     <button class="btn primary wide" data-close>${shopT('done')}</button>`);
+}
+/* sell-backs: 1/10 of the price paid */
+function skipVaultSorted(){ return s.skipVault.slice().sort((a, b) => { const x = BigInt(a), y = BigInt(b); return x < y ? -1 : x > y ? 1 : 0; }); }
+function skipSellQuote(q){
+  const sorted = skipVaultSorted();
+  q = Math.max(0, Math.min(sorted.length, Math.floor(Number(q)) || 0));
+  let refund = 0n;
+  for (let i = 0; i < q; i++){ const v = BigInt(sorted[sorted.length - 1 - i]) / 10n; refund += v > 0n ? v : 1n; }
+  return {q, refund};
+}
+function sellSkips(q){
+  const sorted = skipVaultSorted();
+  const quote = skipSellQuote(q);
+  if (!quote.q){ toast(shopT('sellSkipNone'), 'bad'); return; }
+  s.skipVault = sorted.slice(0, sorted.length - quote.q);
+  s.skips = Math.max(0, s.skips - quote.q);
+  s.coins += quote.refund;
+  shopQty.sellSkip = 1;
+  save(); sfx('claim'); render();
+  toast(shopFill('toastSkipSell', [quote.q, fmt(quote.refund)]), 'good');
+}
+function shopCardsSellable(){
+  const eq = new Set(s.equipped), busy = upgradingIds();
+  return s.cards.filter(c => c && typeof c.paid === 'string' && /^\d+$/.test(c.paid) && !eq.has(c.id) && !busy.has(c.id));
+}
+function sellShopCards(){
+  const list = shopCardsSellable();
+  if (!list.length){ toast(shopT('sellCardsNone'), 'bad'); return; }
+  let refund = 0n;
+  list.forEach(c => { refund += sellPrice(c); });
+  const ids = new Set(list.map(c => c.id));
+  s.cards = s.cards.filter(c => !ids.has(c.id));
+  s.coins += refund;
+  save(); render();
+  toast(shopFill('toastCardsSell', [list.length, fmt(refund)]), 'good');
+}
+function updateShopTotals(){
+  const qS = document.getElementById('shopQtySkip');
+  if (qS){
+    const q = Math.max(1, Math.min(SKIP_BULK_MAX, Math.floor(Number(qS.value)) || 1));
+    const unit = skipUnitPrice(), total = skipBulkPrice(q);
+    document.getElementById('skipUnitOut').textContent = fmtCost(unit);
+    document.getElementById('skipTotalOut').textContent = fmtCost(total);
+    const btn = document.getElementById('buySkipBtn');
+    btn.disabled = s.coins < total;
+    btn.textContent = shopFill('buyN', [q]);
+    document.getElementById('skipNeedOut').textContent = s.coins < total ? shopFill('need', [fmtCost(total - s.coins)]) : '';
+    shopQty.skip = q;
+  }
+  const qR = document.getElementById('shopQtyRand');
+  if (qR){
+    const q = Math.max(1, Math.min(RAND_BULK_MAX, Math.floor(Number(qR.value)) || 1));
+    const unit = randUnitPrice(q), total = randBulkPrice(q);
+    document.getElementById('randUnitOut').textContent = fmtCost(unit);
+    document.getElementById('randTotalOut').textContent = fmtCost(total);
+    const btn = document.getElementById('buyRandBtn');
+    btn.disabled = s.coins < total;
+    btn.textContent = shopFill('buyN', [q]);
+    document.getElementById('randNeedOut').textContent = s.coins < total ? shopFill('need', [fmtCost(total - s.coins)]) : '';
+    shopQty.rand = q;
+  }
+  const qSS = document.getElementById('shopQtySellSkip');
+  if (qSS){
+    const owned = s.skipVault.length;
+    const q = owned ? Math.max(1, Math.min(owned, Math.floor(Number(qSS.value)) || 1)) : 0;
+    const quote = skipSellQuote(q);
+    document.getElementById('sellSkipOut').textContent = fmtCost(quote.refund);
+    const btn = document.getElementById('sellSkipBtn');
+    btn.disabled = !owned;
+    btn.textContent = shopFill('sellN', [q]);
+    shopQty.sellSkip = owned ? q : 1;
+  }
 }
 function renderShop(){
   const bp = bestPack();
+  const anchor = shopAnchor();
   const packLine = shopFill('bestLine', [(bp.i + 1).toLocaleString(), esc(packName(bp)), CARDS_PER_PACK]);
+  const anchorLine = shopFill('anchorLine', [fmtCost(anchor)]);
+  const vaultN = s.skipVault.length;
+  const vaultValue = skipSellQuote(vaultN).refund;
+  const sellCards = shopCardsSellable();
+  let cardRefund = 0n; sellCards.forEach(c => { cardRefund += sellPrice(c); });
+  const sellSkipMax = Math.max(1, vaultN);
+  const sellQ = vaultN ? Math.min(sellSkipMax, Math.max(1, shopQty.sellSkip)) : 1;
   el.innerHTML = `
   <div class="page-head"><h2>🛒 ${shopT('title')}</h2><p class="sub">${shopT('sub')}</p></div>
-  <div class="panel shop-banner"><span class="shop-banner-ico">🎯</span><p>${packLine}</p></div>
-  <div class="shop-grid">${SHOP_ITEMS.map(it => {
-    const price = shopPrice(it.k);
-    const can = s.coins >= price;
-    const extra = it.k === 'skip' ? `<p class="hint shop-owned">${esc(shopFill('owned', [s.skips]))} · ${shopT('skipHint')}</p>` : '';
-    return `<div class="shop-item" data-item="${it.k}">
-      <div class="shop-top"><span class="shop-ico">${it.ico}</span><div><h3>${shopT(it.name)}</h3><span class="shop-tag">${shopT(it.tag)}</span></div></div>
-      <p class="sub">${shopT(it.desc)}</p>
-      ${extra}
-      <div class="shop-buyrow"><b class="gold">🪙 ${fmtCost(price)}</b>
-        <button class="btn primary small" data-shop="${it.k}" ${can ? '' : 'disabled'}>${shopT('buy')}</button></div>
-      ${can ? '' : `<p class="hint shop-need">${esc(shopFill('need', [fmtCost(price - s.coins)]))}</p>`}
-    </div>`;
-  }).join('')}</div>
+  <div class="panel shop-banner"><span class="shop-banner-ico">🎯</span><div><p>${packLine}</p><p class="shop-anchor">${esc(anchorLine)}</p></div></div>
+  <div class="shop-grid">
+    <div class="shop-item" data-item="skip">
+      <div class="shop-top"><span class="shop-ico">⚡</span><div><h3>${shopT('skipName')}</h3><span class="shop-tag">${shopT('skipTag')}</span></div></div>
+      <p class="sub">${esc(shopFill('skipDesc', [SKIP_BULK_MAX]))}</p>
+      <p class="hint shop-owned">${esc(shopFill('skipOwnedLine', [s.skips, vaultN]))} · ${shopT('skipHint')}</p>
+      <div class="shop-qtyrow">
+        <label class="shop-qlabel" for="shopQtySkip">${shopT('qty')}</label>
+        <input id="shopQtySkip" type="number" min="1" max="${SKIP_BULK_MAX}" step="1" value="${Math.max(1, Math.min(SKIP_BULK_MAX, shopQty.skip || 1))}" inputmode="numeric" aria-label="${shopT('qty')}">
+        <span class="shop-x">×</span>
+        <span class="shop-unit">🪙 <span id="skipUnitOut"></span></span>
+        <span class="shop-x">=</span>
+        <b class="gold" id="skipTotalOut"></b>
+      </div>
+      <button class="btn primary wide" id="buySkipBtn"></button>
+      <p class="hint shop-need" id="skipNeedOut"></p>
+    </div>
+    <div class="shop-item" data-item="rand">
+      <div class="shop-top"><span class="shop-ico">🎲</span><div><h3>${shopT('randName')}</h3><span class="shop-tag">${shopT('randTag')}</span></div></div>
+      <p class="sub">${shopT('randDesc')}</p>
+      <p class="hint shop-owned">${shopT('randBulkDesc')}</p>
+      <div class="shop-qtyrow">
+        <label class="shop-qlabel" for="shopQtyRand">${shopT('qty')}</label>
+        <input id="shopQtyRand" type="number" min="1" max="${RAND_BULK_MAX}" step="1" value="${Math.max(1, Math.min(RAND_BULK_MAX, shopQty.rand || 1))}" inputmode="numeric" aria-label="${shopT('qty')}">
+        <span class="shop-x">×</span>
+        <span class="shop-unit">🪙 <span id="randUnitOut"></span></span>
+        <span class="shop-x">=</span>
+        <b class="gold" id="randTotalOut"></b>
+      </div>
+      <button class="btn primary wide" id="buyRandBtn"></button>
+      <p class="hint shop-need" id="randNeedOut"></p>
+    </div>
+  </div>
+  <div class="panel shop-sell">
+    <h3>${shopT('sellTitle')}</h3>
+    <p class="hint">${esc(shopT('sellHint'))}</p>
+    <div class="sell-row" data-sell="skip">
+      <div class="sell-info"><b>${shopT('sellSkipName')}</b><span class="hint">${vaultN ? esc(shopFill('sellSkipHave', [vaultN, fmtCost(vaultValue)])) : esc(shopT('sellSkipNone'))}</span></div>
+      <div class="sell-ctrl">
+        <input id="shopQtySellSkip" type="number" min="1" max="${sellSkipMax}" step="1" value="${sellQ}" ${vaultN ? '' : 'disabled'} inputmode="numeric" aria-label="${shopT('qty')}">
+        <span class="sell-out">🪙 <b id="sellSkipOut"></b></span>
+        <button class="btn ghost small" id="sellSkipBtn" ${vaultN ? '' : 'disabled'}></button>
+      </div>
+    </div>
+    <div class="sell-row" data-sell="cards">
+      <div class="sell-info"><b>${shopT('sellCardsName')}</b><span class="hint">${sellCards.length ? esc(shopFill('sellCardsHave', [sellCards.length, fmtCost(cardRefund)])) : esc(shopT('sellCardsNone'))}</span></div>
+      <button class="btn ghost small" id="sellCardsBtn" ${sellCards.length ? '' : 'disabled'}>${shopT('sellCardsBtn')}</button>
+    </div>
+  </div>
   <div class="panel"><h3>${shopT('howTitle')}</h3><p class="hint" style="font-size:11.5px">${shopT('howBody')}</p></div>`;
-  el.querySelectorAll('[data-shop]').forEach(b => { b.onclick = () => shopBuy(b.dataset.shop); });
+  const qS = document.getElementById('shopQtySkip'), qR = document.getElementById('shopQtyRand'), qSS = document.getElementById('shopQtySellSkip');
+  if (qS) qS.oninput = updateShopTotals;
+  if (qR) qR.oninput = updateShopTotals;
+  if (qSS) qSS.oninput = updateShopTotals;
+  [qS, qR, qSS].forEach(inp => { if (inp) inp.onchange = () => { inp.value = Math.max(1, Math.min(Number(inp.max) || 1, Math.floor(Number(inp.value)) || 1)); updateShopTotals(); }; });
+  const bs = document.getElementById('buySkipBtn'); if (bs) bs.onclick = () => shopBuySkips(shopQty.skip);
+  const br = document.getElementById('buyRandBtn'); if (br) br.onclick = () => shopBuyRandom(shopQty.rand);
+  const ss = document.getElementById('sellSkipBtn'); if (ss) ss.onclick = () => sellSkips(shopQty.sellSkip);
+  const sc = document.getElementById('sellCardsBtn'); if (sc) sc.onclick = () => sellShopCards();
+  updateShopTotals();
 }
 
 /* =========================================================

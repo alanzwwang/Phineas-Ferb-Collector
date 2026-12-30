@@ -51,10 +51,10 @@ The interface and navigation are translated, along with the 100 hand-named packs
 - The bottom-left credit links to the original idea's site: https://sweet-taffy-2e2425.netlify.app
 - The bottom-right corner reads **"Generated with Zhipu AI"**.
 - **Bulk buy**: open any pack window, type how many packs you want (1–500) and press Buy — it shows the total cost first, then a summary with rarity counts and your best pull.
-- Current version: **4.4.8**. On the first visit after each release the game shows a "NEW!!! Update" card listing what changed plus the full version history; the version is also printed in the footer.
+- Current version: **4.4.9**. On the first visit after each release the game shows a "NEW!!! Update" card listing what changed plus the full version history; the version is also printed in the footer.
 - Every player now has **5 permanent ⚡ lab skips**: open the Lab and press Skip on a running upgrade to finish it instantly. Tokens are saved with your progress.
 - Base card income is capped at **10 quadrillion/sec (10Qa)** per card. The Upgrade-inator lab multiplies a card by ×2 or ×5, so a lab-buffed card can reach **50Qa/sec**.
-- **Special Shop**: buy permanent lab skips (price doubles after each skip purchase), a Random Card, Random ×5 or Random ×10 from your best pack.
+- **Special Shop**: buy lab skips in bulk (1–5 at a time, each skip doubles the next price) or random cards in bulk (1–100, cheaper per card at 2 / 5 / 10 / 50+: 60% / 55% / 50% / 45% / 40% of the anchor) from your best pack. Prices follow your wallet at the moment: the anchor is the highest of your best pack's price, 5 minutes of your income, and 2% of the coins you currently hold. Sell back purchased lab skips and shop-bought cards for **1/10 of what you paid** (equipped cards and cards mid-upgrade are protected; the 5 free starter skips cannot be sold).
 - The final pack, The Sextillion Pack, costs **1Sx** (1e21) — the highest price in the game.
 - The game has **100 chapters** of 100 packs each (10,000 cards per chapter), grouped into **10 big groups** — Summer Starts, Danville Days, … Trillion Club — with chapters I–X inside each group.
 - Card art is **realistic flat illustration**: oaks, pines, flowers, mushrooms, cacti, birds, fish, cats, dogs, bears, foxes, frogs, turtles, snails, butterflies, bees, robots, rockets, cars, houses, clouds, mountains, boats, lighthouses and windmills. Each character's name matches its picture (e.g. "Xandur Flower").

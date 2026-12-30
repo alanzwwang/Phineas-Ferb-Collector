@@ -1,4 +1,3 @@
-
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .stat,.pick,.tab,.mini,.lvl,.slot,.chapter,.mode,.pick-row{min-width:0}
 :root{
@@ -166,6 +165,29 @@ p{margin:0 0 8px}
 .shop-buyrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .shop-buyrow b{font-size:14px}
 .shop-need{margin:5px 0 0!important;font-size:9.5px!important;color:#ffb3a7}
+.shop-need:empty{display:none}
+.shop-banner>div{min-width:0}
+.shop-anchor{margin-top:2px!important;font-size:10px!important;color:#9df5e0!important}
+.shop-qtyrow{display:flex;align-items:center;gap:6px;margin:8px 0 8px;flex-wrap:wrap}
+.shop-qlabel{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:#9df5e0;font-weight:900}
+.shop-qtyrow input{width:74px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:8px;
+  color:#fff;font-size:13px;font-weight:900;padding:6px 8px;outline:none}
+.shop-qtyrow input:focus{border-color:rgba(84,232,206,.6)}
+.shop-unit{font-size:10px;color:#a9bcd8}
+.shop-qtyrow .gold{margin-left:auto;font-size:13px}
+.shop-item .btn.wide{font-size:11px}
+.shop-sell .sell-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 0;
+  border-bottom:1px dashed rgba(255,255,255,.09)}
+.shop-sell .sell-row:last-of-type{border-bottom:0}
+.sell-info{min-width:0;flex:1 1 150px}
+.sell-info b{display:block;font-size:11.5px}
+.sell-info .hint{display:block;font-size:9.5px;margin:2px 0 0}
+.sell-ctrl{display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:auto}
+.sell-ctrl input{width:56px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:8px;
+  color:#fff;font-size:12px;font-weight:900;padding:5px 6px;outline:none}
+.sell-out{font-size:10px;color:#a9bcd8;white-space:nowrap}
+.sell-out b{color:var(--gold);font-size:11px}
+.shop-sell .btn.small{padding:6px 10px;font-size:10px;white-space:nowrap}
 #bulkBtn{font-size:10.5px}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 9px;
   font-size:10.5px;color:#a9bcd8;letter-spacing:.02em}
@@ -568,4 +590,3 @@ body.opening .stats{margin:7px 0 3px}
 }
 @media(min-width:1040px){.mini-grid{grid-template-columns:repeat(5,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
-
